@@ -9,7 +9,7 @@
 .PHONY: build-goneat-tools build-goneat-tools-runner build-goneat-tools-slim build-goneat-tools-runner-glibc
 .PHONY: build-goneat-tools-multi build-goneat-tools-runner-multi build-goneat-tools-slim-multi build-goneat-tools-runner-glibc-multi
 .PHONY: test-goneat-tools test-goneat-tools-runner test-goneat-tools-slim test-goneat-tools-runner-glibc
-.PHONY: test-goneat-tools-runner-python test-goneat-tools-runner-glibc-python test-goneat-tools-runner-rust test-goneat-tools-runner-glibc-rust
+.PHONY: test-goneat-tools-runner-python test-goneat-tools-runner-glibc-python test-goneat-tools-runner-rust test-goneat-tools-runner-glibc-rust test-goneat-tools-runner-go test-goneat-tools-runner-glibc-go
 .PHONY: build-sbom-tools build-sbom-tools-runner build-sbom-tools-slim build-sbom-tools-runner-glibc
 .PHONY: build-sbom-tools-multi build-sbom-tools-runner-multi build-sbom-tools-slim-multi build-sbom-tools-runner-glibc-multi
 .PHONY: test-sbom-tools test-sbom-tools-runner test-sbom-tools-slim test-sbom-tools-runner-glibc
@@ -92,7 +92,7 @@ YAMLLINT ?= yamllint
 
 # Bootstrap tooling (sfetch -> goneat trust chain)
 # Note: GONEAT_VERSION is a minimum version; if goneat is already installed, it is used as-is.
-GONEAT_VERSION ?= v0.6.9
+GONEAT_VERSION ?= v0.6.10
 BINDIR ?= $(HOME)/.local/bin
 SFETCH_BIN = $(shell command -v sfetch 2>/dev/null || echo "")
 GONEAT_BIN = $(shell command -v goneat 2>/dev/null || echo "")
@@ -104,7 +104,7 @@ all: build-all test-all
 build-all: build-goneat-tools-runner build-goneat-tools-slim build-goneat-tools-runner-glibc build-sbom-tools-runner build-sbom-tools-slim build-sbom-tools-runner-glibc
 
 ## Test all images
-test-all: test-goneat-tools-runner test-goneat-tools-runner-python test-goneat-tools-runner-rust test-goneat-tools-slim test-goneat-tools-runner-glibc test-goneat-tools-runner-glibc-python test-goneat-tools-runner-glibc-rust test-sbom-tools-runner test-sbom-tools-slim test-sbom-tools-runner-glibc
+test-all: test-goneat-tools-runner test-goneat-tools-runner-python test-goneat-tools-runner-rust test-goneat-tools-runner-go test-goneat-tools-slim test-goneat-tools-runner-glibc test-goneat-tools-runner-glibc-python test-goneat-tools-runner-glibc-rust test-goneat-tools-runner-glibc-go test-sbom-tools-runner test-sbom-tools-slim test-sbom-tools-runner-glibc
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Parallel builds with buildx bake (prove targets)
@@ -251,7 +251,8 @@ build-goneat-tools-multi: build-goneat-tools-runner-multi
 test-goneat-tools-runner:
 	docker run --rm $(GONEAT_RUNNER_TAG_LOCAL) -c "\
 		apk info -e yq-go=4.53.3-r2 >/dev/null && \
-		apk info -e zlib=1.4-r0 libssl3=3.5.9-r1 libcrypto3=3.5.9-r1 >/dev/null && \
+		apk info -e zlib=1.4-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 >/dev/null && \
+		apk info -e busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 >/dev/null && \
 		apk info -e curl=8.23.0-r0 >/dev/null && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
@@ -265,12 +266,12 @@ test-goneat-tools-runner:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.9' && \
-		npm --version | grep -qx '12.2.2' && \
+		goneat version | grep -q 'goneat v0.6.10' && \
+		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
-		syft version | grep -qE '^Version: +1\.57\.1$$' && \
-		grype version | grep -qE '^Version: +0\.121\.3$$' && \
+		syft version | grep -qE '^Version: +1\.57\.2$$' && \
+		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		rustc --version >/dev/null 2>&1 && \
 		cargo --version >/dev/null 2>&1 && \
 		rustfmt --version >/dev/null 2>&1 && \
@@ -312,12 +313,17 @@ test-goneat-tools-runner-python:
 test-goneat-tools-runner-rust:
 	./scripts/test-runner-rust.sh $(GONEAT_RUNNER_TAG_LOCAL)
 
+## Test the two Go toolchains and golangci-lint offline (musl runner)
+test-goneat-tools-runner-go:
+	./scripts/test-runner-go.sh $(GONEAT_RUNNER_TAG_LOCAL)
+
 ## Test goneat-tools slim
 # Ensures tool payload works and runner baseline packages are absent.
 test-goneat-tools-slim:
 	docker run --rm $(GONEAT_SLIM_TAG_LOCAL) -c "\
 		apk info -e yq-go=4.53.3-r2 >/dev/null && \
-		apk info -e zlib=1.4-r0 libssl3=3.5.9-r1 libcrypto3=3.5.9-r1 >/dev/null && \
+		apk info -e zlib=1.4-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 >/dev/null && \
+		apk info -e busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 >/dev/null && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -330,8 +336,8 @@ test-goneat-tools-slim:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.9' && \
-		npm --version | grep -qx '12.2.2' && \
+		goneat version | grep -q 'goneat v0.6.10' && \
+		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		! command -v shellsentry >/dev/null 2>&1 && \
 		! command -v syft >/dev/null 2>&1 && \
@@ -363,6 +369,10 @@ test-goneat-tools: test-goneat-tools-runner
 ## Test goneat-tools runner glibc
 test-goneat-tools-runner-glibc:
 	docker run --rm $(GONEAT_GLIBC_TAG_LOCAL) -c "\
+		dpkg -s libpam0g | grep -qx 'Version: 1.5.2-6+deb12u3' && \
+		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
+		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
+		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -375,12 +385,12 @@ test-goneat-tools-runner-glibc:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.9' && \
-		npm --version | grep -qx '12.2.2' && \
+		goneat version | grep -q 'goneat v0.6.10' && \
+		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
-		syft version | grep -qE '^Version: +1\.57\.1$$' && \
-		grype version | grep -qE '^Version: +0\.121\.3$$' && \
+		syft version | grep -qE '^Version: +1\.57\.2$$' && \
+		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		rustc --version >/dev/null 2>&1 && \
 		cargo --version >/dev/null 2>&1 && \
 		rustfmt --version >/dev/null 2>&1 && \
@@ -424,6 +434,10 @@ test-goneat-tools-runner-glibc-python:
 ## Test Rust format/clippy/error paths (glibc runner)
 test-goneat-tools-runner-glibc-rust:
 	./scripts/test-runner-rust.sh $(GONEAT_GLIBC_TAG_LOCAL)
+
+## Test the two Go toolchains and golangci-lint offline (glibc runner)
+test-goneat-tools-runner-glibc-go:
+	./scripts/test-runner-go.sh $(GONEAT_GLIBC_TAG_LOCAL)
 
 ## Inventory goneat-tools runner (musl)
 inventory-goneat-tools-runner:
@@ -546,8 +560,9 @@ test-sbom-tools-runner:
 	docker run --rm \
 		-v $(CURDIR)/tests/fixtures/sbom:/fixture:ro \
 		$(SBOM_RUNNER_TAG_LOCAL) -c "\
-		syft version | grep -qE '^Version: +1\.57\.1$$' && \
-		grype version | grep -qE '^Version: +0\.121\.3$$' && \
+		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
+		syft version | grep -qE '^Version: +1\.57\.2$$' && \
+		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \
@@ -576,8 +591,9 @@ test-sbom-tools-slim:
 	docker run --rm \
 		-v $(CURDIR)/tests/fixtures/sbom:/fixture:ro \
 		$(SBOM_SLIM_TAG_LOCAL) -c "\
-		syft version | grep -qE '^Version: +1\.57\.1$$' && \
-		grype version | grep -qE '^Version: +0\.121\.3$$' && \
+		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
+		syft version | grep -qE '^Version: +1\.57\.2$$' && \
+		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
 		! command -v shellsentry >/dev/null 2>&1 && \
 		! command -v yamllint >/dev/null 2>&1 && \
@@ -607,8 +623,12 @@ test-sbom-tools-runner-glibc:
 	docker run --rm \
 		-v $(CURDIR)/tests/fixtures/sbom:/fixture:ro \
 		$(SBOM_GLIBC_TAG_LOCAL) -c "\
-		syft version | grep -qE '^Version: +1\.57\.1$$' && \
-		grype version | grep -qE '^Version: +0\.121\.3$$' && \
+		dpkg -s libpam0g | grep -qx 'Version: 1.5.2-6+deb12u3' && \
+		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
+		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
+		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
+		syft version | grep -qE '^Version: +1\.57\.2$$' && \
+		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \

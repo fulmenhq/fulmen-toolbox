@@ -1,5 +1,28 @@
 # Release Notes
 
+## v0.5.17 (2026-12-03)
+
+**Go 1.27.4 toolchain, goneat v0.6.10, npm 12.2.3, syft v1.57.2, grype v0.122.1, OS security pins**
+
+Both full goneat runners now carry two Go toolchains. Go 1.26.11 at `/opt/go` stays the default `go`. Go 1.27.4 is pre-loaded in the module cache and verified at build time, so a module declaring `go 1.27.4`, or `GOTOOLCHAIN=go1.27.4`, switches to it with no network. golangci-lint v2.14.0 is built with Go 1.27.4 and lints modules targeting either version; the other bundled Go tools are still built with Go 1.26.11. The musl slim image and both full runners ship goneat v0.6.10 and npm 12.2.3. syft moves to v1.57.2 and grype to v0.122.1. The musl goneat images pin OpenSSL 3.5.10-r0; Alpine no longer serves 3.5.9-r1. The musl images pin busybox (CVE-2026-140044), and both glibc runners pin patched Debian libpam, libzstd1 and zlib1g. goneat v0.6.10, OpenSSL 3.5.10-r0, busybox, libzstd1 and zlib1g are inside the 7-day cooling window; the exceptions are in `docs/operations/2026-12-03-cooling-exception.md`, the last ending 2026-12-10T20:12:23Z. npm 12.2.3, the newest npm release, bundles tar 7.5.22 with 19 HIGH findings that no npm release fixes yet; they are recorded in `docs/operations/2026-12-03-residual-findings-exception.md` and waived in `.trivyignore` until 2026-12-17.
+
+### Changes
+
+| Area                     | Change                                                        |
+| ------------------------ | ------------------------------------------------------------- |
+| both full runners        | Go `1.27.4` pre-loaded beside default Go `1.26.11`            |
+| both full runners        | golangci-lint `v2.14.0` built with Go `1.27.4`                |
+| slim + both full runners | `goneat` `v0.6.9` → `v0.6.10`                                 |
+| slim + both full runners | `npm` `12.2.2` → `12.2.3`                                     |
+| runners + sbom-tools     | `syft` `v1.57.1` → `v1.57.2`, `grype` `v0.121.3` → `v0.122.1` |
+| musl slim + musl runner  | `libcrypto3`, `libssl3` `3.5.9-r1` → `3.5.10-r0`              |
+| all musl images          | `busybox`, `busybox-binsh`, `ssl_client` security pins        |
+| both glibc runners       | `libpam*`, `libzstd1`, `zlib1g` bookworm-security pins        |
+
+### Upgrade notes
+
+Consumers pinned to `:v0.5.16` should retag to `:v0.5.17` after GA. Modules that need Go 1.27 should declare `go 1.27.4`. A newer patch line, such as `go 1.27.5`, is not pre-loaded; the go command downloads it at run time when the network allows. Full detail: `docs/releases/v0.5.17.md`.
+
 ## v0.5.16 (2026-11-20)
 
 **goneat v0.6.9, Go 1.26.11, npm 12.2.2, syft v1.57.1, grype v0.121.3, trivy v0.76.2**

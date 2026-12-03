@@ -13,8 +13,8 @@ This image bundles upstream license texts under `/licenses/` and upstream notice
 
 | Tool              | Purpose                               | Source         |
 | ----------------- | ------------------------------------- | -------------- |
-| syft (v1.57.1)    | SBOM generation (CycloneDX, SPDX)     | GitHub release |
-| grype (v0.121.3)  | Vulnerability scanning                | GitHub release |
+| syft (v1.57.2)    | SBOM generation (CycloneDX, SPDX)     | GitHub release |
+| grype (v0.122.1)  | Vulnerability scanning                | GitHub release |
 | trivy (v0.76.2)   | SBOM + vuln + config scanning         | GitHub release |
 | jq (1.8.2-r0)     | JSON shaping for SBOM outputs         | apk            |
 | yq-go (4.44.5-r5) | YAML/JSON filtering                   | apk            |

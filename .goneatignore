@@ -8,3 +8,8 @@
 tests/fixtures/python/bad/
 tests/fixtures/rust/bad-format/
 tests/fixtures/rust/bad-clippy/
+
+# tests/fixtures/go/ holds standalone go 1.26.11 and go 1.27.4 modules for the
+# runner toolchain tests (scripts/test-runner-go.sh). They are not part of this
+# repository's own Go surface, which has no root module.
+tests/fixtures/go/
