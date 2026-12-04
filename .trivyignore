@@ -20,3 +20,25 @@
 # toolchain those releases require. Re-scan published images after GA and drop
 # anything that no longer appears. Do not carry an entry forward on trust.
 # ---------------------------------------------------------------------------
+
+# npm 12.2.3 (newest npm release) bundles tar 7.5.22; fixes are in tar 8.x (one in 7.5.24).
+# See docs/operations/2026-12-03-residual-findings-exception.md.
+CVE-2026-140230  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140231  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140234  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140235  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140236  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140238  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140239  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140240  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140241  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140242  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140244  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140245  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140246  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140247  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140248  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140249  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140250  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140251  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140252  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17

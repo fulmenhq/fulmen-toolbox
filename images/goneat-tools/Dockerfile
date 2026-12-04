@@ -9,12 +9,17 @@
 
 # Version pins
 #
-# GO_IMAGE ↔ GO_VERSION coupling: bumping GO_VERSION (the toolchain extracted
-# to /opt/go for runner consumers) requires re-pinning GO_IMAGE digest to a
-# golang:1.X-alpine tag containing the same Go patch version. The two ARGs
-# must stay in sync — a mismatch silently ships a runner whose builder Go
-# differs from its runtime Go, defeating the consumer fix landed in v0.4.0.
+# Go pins. The runner ships two Go toolchains:
+# - GO_VERSION, extracted to /opt/go, is the default `go`.
+# - GO_SEED_VERSION is pre-loaded in the module cache; a module whose go.mod
+#   declares it, or GOTOOLCHAIN=go<GO_SEED_VERSION>, switches to it offline.
+# GO_IMAGE builds the bundled Go tools (goneat, sfetch, yamlfmt, shfmt, ...) and
+# must carry the same Go patch version as GO_VERSION. GO_LINT_IMAGE builds
+# golangci-lint and must carry GO_SEED_VERSION: golangci-lint refuses to analyse
+# a module whose Go version is newer than the Go it was built with, so it is
+# built with the newest toolchain the runner ships.
 ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb
+ARG GO_LINT_IMAGE=golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
 ARG NODE_IMAGE=node:22.23.4-alpine@sha256:ce8d97f7cfc7c5386421eb932df20a29df99b1a7f469f6157d5c9956702ffadc
 ARG YAMLFMT_VERSION=v0.21.0
 ARG SHFMT_VERSION=v3.13.1
@@ -24,27 +29,30 @@ ARG PRETTIER_VERSION=3.9.6
 ARG BIOME_VERSION=2.5.15
 # Overrides the npm bundled in the node base. See the npm stage below for the
 # maintenance obligation this pin creates.
-ARG NPM_VERSION=12.2.2
-ARG NPM_INTEGRITY=sha512-KglgbZyacf7jH+FHuNRqVuCzQi8VhI2a7J87Ix43FsPTuZoGWmIXXGdZtBUOA79vwL+IJREqURVzupA7PsQTcA==
+ARG NPM_VERSION=12.2.3
+ARG NPM_INTEGRITY=sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q==
 # Alpine 3.24 package; glibc runners ship the upstream jq 1.8.2 binary with
 # per-architecture checksums.
 ARG JQ_VERSION=1.8.2-r0
 # Security pins for the openssl libs bundled in the node base. The pinned
 # node:22.23.4-alpine digest ships 3.5.8-r0 and `apk add` does not upgrade
 # satisfied dependencies, so an explicit pin is required to pull the patched
-# 3.5.9-r1 from the Alpine 3.24 repos (validate-apk-pins verifies availability).
-ARG LIBSSL_VERSION=3.5.9-r1
-ARG LIBCRYPTO_VERSION=3.5.9-r1
+# 3.5.10-r0 from the Alpine 3.24 repos (validate-apk-pins verifies availability).
+ARG LIBSSL_VERSION=3.5.10-r0
+ARG LIBCRYPTO_VERSION=3.5.10-r0
 # musl/musl-utils: security pin (CVE-2026-107891); the pinned node alpine digest ships 1.2.6-r2.
 ARG MUSL_VERSION=1.2.6-r3
 # zlib: security pin (CVE-2026-85091); the pinned node alpine digest ships 1.3.2-r0.
 ARG ZLIB_VERSION=1.4-r0
+# busybox/busybox-binsh/ssl_client: security pin (CVE-2026-140044); the pinned node
+# alpine digest ships 1.37.0-r31.
+ARG BUSYBOX_VERSION=1.37.0-r32
 ARG YQ_VERSION=4.53.3-r2
 ARG RIPGREP_VERSION=15.1.0-r0
 ARG TAPLO_VERSION=0.10.0-r0
 
 # DX tools (Go)
-ARG GONEAT_VERSION=v0.6.9
+ARG GONEAT_VERSION=v0.6.10
 ARG SFETCH_VERSION=v0.4.15
 ARG SHELLSENTRY_VERSION=v0.1.7
 ARG GOLANGCI_LINT_VERSION=v2.14.0
@@ -61,18 +69,22 @@ ARG MINISIGN_VERSION=0.12-r2
 ARG GO_VERSION=1.26.11
 ARG GO_SHA256_AMD64=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
 ARG GO_SHA256_ARM64=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e
+# golang.org/toolchain module h1 hashes, as recorded in the Go checksum database.
+ARG GO_SEED_VERSION=1.27.4
+ARG GO_SEED_H1_AMD64=h1:8Tl0rBb7KdISSdPkZBjlpZxsUBb+004GI/SM2XbmSqI=
+ARG GO_SEED_H1_ARM64=h1:vCmfNA8b+T0RfElhx3mNdgu1UrIuyzZCgTrRiUWLnOI=
 ARG RUST_VERSION=1.94.1
 ARG RUSTUP_VERSION=1.28.2
 ARG RUST_TARGETS="x86_64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-gnu aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu"
 ARG ZIG_VERSION=0.15.2
 ARG ZIG_SHA256_AMD64=02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239
 ARG ZIG_SHA256_ARM64=958ed7d1e00d0ea76590d27666efbf7a932281b3d7ba0c6b01b0ff26498f667f
-ARG SYFT_VERSION=v1.57.1
-ARG GRYPE_VERSION=v0.121.3
-ARG SYFT_SHA256_AMD64=bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c
-ARG SYFT_SHA256_ARM64=aa3d3e07344f590bcce8d31043b752daa76c8a56c2aa34ceeee63c6168152582
-ARG GRYPE_SHA256_AMD64=e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85
-ARG GRYPE_SHA256_ARM64=b7815598d48da78bfd16f5b98ef28e1bb09c03d34fc8c3e350f99b6ccb3c7cba
+ARG SYFT_VERSION=v1.57.2
+ARG GRYPE_VERSION=v0.122.1
+ARG SYFT_SHA256_AMD64=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+ARG SYFT_SHA256_ARM64=8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6
+ARG GRYPE_SHA256_AMD64=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
+ARG GRYPE_SHA256_ARM64=819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da
 ARG CARGO_DENY_VERSION=0.20.2
 ARG CARGO_AUDIT_VERSION=0.22.2
 ARG CARGO_AUDIT_SHA256_AMD64=7fb9497f8594b389e5fce5ef9b92db08432996895b2e0c5a0167a69ed445c428
@@ -162,12 +174,13 @@ RUN set -eux; \
     chmod -R a+rX /out
 
 # Stage 1b2: Build golangci-lint v2 (runner-only)
-# Pinned against the runner's Go (${GO_VERSION}) so the resulting binary's
-# embedded Go version always matches the toolchain shipped in the runner.
-# This closes the "user `go install`s a Go-built linter and inherits an older
-# Go" failure pattern that produced the namelens issue against v0.3.5.
+# Built with the newest Go the runner ships (GO_SEED_VERSION, via GO_LINT_IMAGE)
+# so it can analyse modules targeting either runner toolchain. golangci-lint
+# refuses a module whose Go version is newer than its build Go ("language
+# version too low"), the failure pattern behind the namelens issue against
+# v0.3.5.
 # License: GPL-3.0-only (runner is copyleft-by-design per README).
-FROM ${GO_IMAGE} AS golangci-lint-builder
+FROM ${GO_LINT_IMAGE} AS golangci-lint-builder
 RUN apk add --no-cache git
 ARG GOLANGCI_LINT_VERSION
 RUN go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}
@@ -272,6 +285,40 @@ RUN set -eux; \
     mkdir -p /out/licenses/go; \
     if [ -f /out/go/LICENSE ]; then cp /out/go/LICENSE /out/licenses/go/LICENSE; fi; \
     chmod -R a+rX /out
+
+# Stage 1e2: Pre-load the GO_SEED_VERSION toolchain (runner-only)
+# The runner's own go (GO_VERSION) downloads the golang.org/toolchain module
+# through the Go module proxy and verifies it against the Go checksum database;
+# the h1 hash is also pinned per arch. The cached checksum-database lookups are
+# kept: go refuses to switch toolchains when checksum verification is disabled.
+# The module zip is dropped after extraction; go uses the extracted tree and the
+# .ziphash. The second step proves the offline switch with no network.
+FROM go-fetcher AS go-toolchain-seeder
+ARG GO_SEED_VERSION
+ARG GO_SEED_H1_AMD64
+ARG GO_SEED_H1_ARM64
+ENV GOPATH=/seed/gopath \
+    GOCACHE=/tmp/gocache \
+    GOTOOLCHAIN=auto
+RUN set -eux; \
+    UNAME_ARCH="$(uname -m)"; \
+    case "${UNAME_ARCH}" in \
+      x86_64) GO_ARCH="amd64"; GO_SEED_H1="${GO_SEED_H1_AMD64}" ;; \
+      aarch64) GO_ARCH="arm64"; GO_SEED_H1="${GO_SEED_H1_ARM64}" ;; \
+      *) echo "Unsupported arch: ${UNAME_ARCH}" >&2; exit 1 ;; \
+    esac; \
+    GOTOOLCHAIN="go${GO_SEED_VERSION}" /out/go/bin/go version | \
+      grep -qx "go version go${GO_SEED_VERSION} linux/${GO_ARCH}"; \
+    dl="${GOPATH}/pkg/mod/cache/download/golang.org/toolchain/@v"; \
+    mod="v0.0.1-go${GO_SEED_VERSION}.linux-${GO_ARCH}"; \
+    [ "$(cat "${dl}/${mod}.ziphash")" = "${GO_SEED_H1}" ]; \
+    rm -f "${dl}/${mod}.zip" "${dl}/${mod}.lock"; \
+    rm -rf /tmp/gocache; \
+    chmod -R a+rX "${GOPATH}"
+RUN --network=none set -eux; \
+    GOPROXY=off GOTOOLCHAIN="go${GO_SEED_VERSION}" /out/go/bin/go version | \
+      grep -q "^go version go${GO_SEED_VERSION} "; \
+    rm -rf /tmp/gocache
 
 # Stage 1f: Install Rust toolchain + cargo tools (runner-only)
 FROM ${NODE_IMAGE} AS rustup-builder
@@ -439,6 +486,7 @@ ARG LIBSSL_VERSION
 ARG LIBCRYPTO_VERSION
 ARG MUSL_VERSION
 ARG ZLIB_VERSION
+ARG BUSYBOX_VERSION
 ARG YQ_VERSION
 ARG RIPGREP_VERSION
 ARG TAPLO_VERSION
@@ -453,6 +501,9 @@ RUN apk add --no-cache \
     musl=${MUSL_VERSION} \
     musl-utils=${MUSL_VERSION} \
     zlib=${ZLIB_VERSION} \
+    busybox=${BUSYBOX_VERSION} \
+    busybox-binsh=${BUSYBOX_VERSION} \
+    ssl_client=${BUSYBOX_VERSION} \
     yq-go=${YQ_VERSION} \
     ripgrep=${RIPGREP_VERSION} \
     taplo=${TAPLO_VERSION} \
@@ -587,6 +638,7 @@ ENV CARGO_HOME=/opt/cargo \
 
 COPY --from=go-fetcher /out/go /opt/go
 COPY --from=go-fetcher /out/licenses/go/LICENSE /licenses/go/LICENSE
+COPY --from=go-toolchain-seeder /seed/gopath /opt/gopath
 COPY --from=zig-fetcher /out/zig /opt/zig
 COPY --from=zig-fetcher /out/licenses/zig/LICENSE /licenses/zig/LICENSE
 COPY --from=rustup-builder /opt/cargo /opt/cargo
@@ -648,5 +700,22 @@ PY
 
 RUN chmod -R a+rX /licenses /notices /opt && \
     chown -R node:node /opt/gopath /opt/cargo /opt/rustup /opt/go /opt/zig
+
+# Stable path to the pre-loaded GO_SEED_VERSION toolchain, for jobs that run as
+# another user (for example --user 1001:1001) or keep their own writable module
+# cache, where the go command cannot switch from the image cache. Such jobs put
+# /opt/go<GO_SEED_VERSION>/bin first on PATH and set GOTOOLCHAIN=local. The
+# path is a symlink to the extracted toolchain module, so it adds no size.
+ARG GO_SEED_VERSION
+RUN set -eux; \
+    case "$(uname -m)" in \
+      x86_64) GO_ARCH="amd64" ;; \
+      aarch64) GO_ARCH="arm64" ;; \
+      *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    ln -s "/opt/gopath/pkg/mod/golang.org/toolchain@v0.0.1-go${GO_SEED_VERSION}.linux-${GO_ARCH}" "/opt/go${GO_SEED_VERSION}"; \
+    GOTOOLCHAIN=local "/opt/go${GO_SEED_VERSION}/bin/go" version | \
+      grep -qx "go version go${GO_SEED_VERSION} linux/${GO_ARCH}"; \
+    test -x "/opt/go${GO_SEED_VERSION}/bin/gofmt"
 
 USER node

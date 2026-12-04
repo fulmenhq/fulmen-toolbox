@@ -3,14 +3,14 @@
   "tools": [
     {
       "name": "npm",
-      "version": "12.2.2",
+      "version": "12.2.3",
       "source": "npm",
       "images": [
         "goneat-tools-slim-musl",
         "goneat-tools-runner-musl",
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Overrides the npm bundled in the node base image, whose dependency tree carries HIGH/CRITICAL advisories (tar, sigstore, brace-expansion). Re-verify this pin is still >= the base's bundled npm on every node base digest bump, and drop the override once the base catches up. See RELEASE_CHECKLIST.md. The tarball is installed only after its sha512 integrity sha512-KglgbZyacf7jH+FHuNRqVuCzQi8VhI2a7J87Ix43FsPTuZoGWmIXXGdZtBUOA79vwL+IJREqURVzupA7PsQTcA== is verified.",
+      "notes": "Overrides the npm bundled in the node base image, whose dependency tree carries HIGH/CRITICAL advisories (tar, sigstore, brace-expansion). Re-verify this pin is still >= the base's bundled npm on every node base digest bump, and drop the override once the base catches up. See RELEASE_CHECKLIST.md. The tarball is installed only after its sha512 integrity sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q== is verified.",
       "license_spdx": "Artistic-2.0",
       "license_source": "npm",
       "license_path": "/licenses/npm/npm/LICENSE"
@@ -159,17 +159,17 @@
     },
     {
       "name": "libssl3",
-      "version": "3.5.9-r1",
+      "version": "3.5.10-r0",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
         "goneat-tools-runner-musl"
       ],
-      "notes": "Security pin: the pinned node:22-alpine digest bundles 3.5.8-r0 and apk add does not upgrade satisfied dependencies, so an explicit pin is required to pull the patched 3.5.9-r1 from the Alpine 3.24 repos (clears CVE-2026-63073 CRITICAL + 7 HIGH)."
+      "notes": "Security pin: the pinned node:22-alpine digest bundles 3.5.8-r0 and apk add does not upgrade satisfied dependencies, so an explicit pin is required to pull the patched 3.5.10-r0 from the Alpine 3.24 repos (clears CVE-2026-63073 CRITICAL + 7 HIGH)."
     },
     {
       "name": "libcrypto3",
-      "version": "3.5.9-r1",
+      "version": "3.5.10-r0",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
@@ -206,6 +206,66 @@
         "goneat-tools-runner-musl"
       ],
       "notes": "Security pin (CVE-2026-85091): the pinned node:22-alpine digest ships 1.3.2-r0 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.4-r0 from the Alpine 3.24 repos."
+    },
+    {
+      "name": "busybox",
+      "version": "1.37.0-r32",
+      "source": "apk",
+      "images": [
+        "goneat-tools-slim-musl",
+        "goneat-tools-runner-musl"
+      ],
+      "notes": "Security pin (CVE-2026-140044): the pinned node:22-alpine digest ships 1.37.0-r31 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.37.0-r32 from the Alpine 3.24 repos."
+    },
+    {
+      "name": "busybox",
+      "version": "1.37.0-r15",
+      "source": "apk",
+      "images": [
+        "sbom-tools-slim-musl",
+        "sbom-tools-runner-musl"
+      ],
+      "notes": "Security pin (CVE-2026-140044): the pinned alpine:3.21 digest ships 1.37.0-r14; the explicit pin pulls 1.37.0-r15 from the Alpine 3.21 repos."
+    },
+    {
+      "name": "busybox-binsh",
+      "version": "1.37.0-r32",
+      "source": "apk",
+      "images": [
+        "goneat-tools-slim-musl",
+        "goneat-tools-runner-musl"
+      ],
+      "notes": "Security pin, see busybox row."
+    },
+    {
+      "name": "busybox-binsh",
+      "version": "1.37.0-r15",
+      "source": "apk",
+      "images": [
+        "sbom-tools-slim-musl",
+        "sbom-tools-runner-musl"
+      ],
+      "notes": "Security pin, see busybox row."
+    },
+    {
+      "name": "ssl_client",
+      "version": "1.37.0-r32",
+      "source": "apk",
+      "images": [
+        "goneat-tools-slim-musl",
+        "goneat-tools-runner-musl"
+      ],
+      "notes": "Security pin, see busybox row."
+    },
+    {
+      "name": "ssl_client",
+      "version": "1.37.0-r15",
+      "source": "apk",
+      "images": [
+        "sbom-tools-slim-musl",
+        "sbom-tools-runner-musl"
+      ],
+      "notes": "Security pin, see busybox row."
     },
     {
       "name": "bash",
@@ -335,6 +395,66 @@
       "notes": "Pinned for release-tooling CI. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
     },
     {
+      "name": "libpam0g",
+      "version": "1.5.2-6+deb12u3",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2025-6020, HIGH): the bookworm base images ship deb12u2; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "libpam-modules",
+      "version": "1.5.2-6+deb12u3",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin, see libpam0g row."
+    },
+    {
+      "name": "libpam-modules-bin",
+      "version": "1.5.2-6+deb12u3",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin, see libpam0g row."
+    },
+    {
+      "name": "libpam-runtime",
+      "version": "1.5.2-6+deb12u3",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin, see libpam0g row."
+    },
+    {
+      "name": "libzstd1",
+      "version": "1.5.4+dfsg2-5+deb12u1",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-124851, HIGH): the bookworm base images ship 1.5.4+dfsg2-5; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "zlib1g",
+      "version": "1:1.2.13.dfsg-1+deb12u1",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-85091, HIGH): the bookworm base images ship 1:1.2.13.dfsg-1; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
       "name": "golang-builder",
       "version": "golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb",
       "source": "other",
@@ -343,7 +463,7 @@
         "goneat-tools-runner-musl",
         "sbom-tools-runner-musl"
       ],
-      "notes": "Pinned builder image digest for Go tools (yamlfmt, shfmt, checkmake, actionlint) and for shellsentry. Patch-pinned tag: the GO_IMAGE ↔ GO_VERSION coupling requires the same patch version (1.26.11). sbom-tools-runner-musl uses the same digest to build shellsentry."
+      "notes": "Pinned builder image digest for Go tools (yamlfmt, shfmt, checkmake, actionlint, goneat, sfetch) and for shellsentry. Patch-pinned tag: GO_IMAGE carries the same patch version as the default runner toolchain GO_VERSION (1.26.11). sbom-tools-runner-musl uses the same digest to build shellsentry."
     },
     {
       "name": "golang-builder-glibc",
@@ -353,7 +473,25 @@
         "goneat-tools-runner-glibc",
         "sbom-tools-runner-glibc"
       ],
-      "notes": "Pinned builder image tag for Go tools in the glibc runner and for shellsentry in sbom-tools-runner-glibc. Patch-pinned tag; index digest for golang:1.26.11-bookworm."
+      "notes": "Pinned builder image tag for Go tools in the glibc runner and for shellsentry in sbom-tools-runner-glibc. Patch-pinned tag; index digest for golang:1.26.11-bookworm. Carries the same patch version as the default runner toolchain GO_VERSION."
+    },
+    {
+      "name": "golang-lint-builder",
+      "version": "golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280",
+      "source": "other",
+      "images": [
+        "goneat-tools-runner-musl"
+      ],
+      "notes": "Pinned builder image digest for golangci-lint (GO_LINT_IMAGE). Patch-pinned tag: carries the same patch version as go-seed-toolchain (1.27.4)."
+    },
+    {
+      "name": "golang-lint-builder-glibc",
+      "version": "golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34",
+      "source": "other",
+      "images": [
+        "goneat-tools-runner-glibc"
+      ],
+      "notes": "Pinned builder image tag for golangci-lint in the glibc runner (GO_LINT_IMAGE). Patch-pinned tag; index digest for golang:1.27.4-bookworm. Carries the same patch version as go-seed-toolchain."
     },
     {
       "name": "shfmt",
@@ -399,7 +537,7 @@
     },
     {
       "name": "goneat",
-      "version": "v0.6.9",
+      "version": "v0.6.10",
       "source": "go",
       "images": [
         "goneat-tools-slim-musl",
@@ -435,7 +573,7 @@
         "goneat-tools-runner-musl",
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Pinned Go toolchain from go.dev archives.",
+      "notes": "Pinned Go toolchain from go.dev archives, extracted to /opt/go; the runner's default go. GOTOOLCHAIN is left unset (auto), so a module declaring a newer go or toolchain line switches to the pre-loaded go-seed-toolchain.",
       "license_spdx": "BSD-3-Clause",
       "license_source": "manual",
       "license_path": "/licenses/go/LICENSE"
@@ -674,6 +812,19 @@
       "notice_path": "/notices/github/3leaps/shellsentry/NOTICE"
     },
     {
+      "name": "go-seed-toolchain",
+      "version": "1.27.4",
+      "source": "go",
+      "images": [
+        "goneat-tools-runner-musl",
+        "goneat-tools-runner-glibc"
+      ],
+      "notes": "Second Go toolchain, pre-loaded as the golang.org/toolchain module in the runner module cache (/opt/gopath/pkg/mod) with the cached Go checksum database lookups. Selected offline by a go.mod go/toolchain line or GOTOOLCHAIN=go1.27.4. Module h1 hashes (Go checksum database): linux-amd64 h1:8Tl0rBb7KdISSdPkZBjlpZxsUBb+004GI/SM2XbmSqI= linux-arm64 h1:vCmfNA8b+T0RfElhx3mNdgu1UrIuyzZCgTrRiUWLnOI=",
+      "license_spdx": "BSD-3-Clause",
+      "license_source": "manual",
+      "license_path": "/licenses/go/LICENSE"
+    },
+    {
       "name": "golangci-lint",
       "version": "v2.14.0",
       "source": "go",
@@ -681,14 +832,14 @@
         "goneat-tools-runner-musl",
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Go linter aggregator. Built in-runner against the runner's pinned Go (currently 1.26.11) so consumer configs targeting that Go version don't fail with 'language version too low'. Runner is copyleft-by-design; bundled GPL-3.0 binary aligns with that posture.",
+      "notes": "Go linter aggregator. Built with the newest Go the runner ships (go-seed-toolchain, currently 1.27.4, via golang-lint-builder) so it can analyse modules targeting either runner toolchain without 'language version too low'. Runner is copyleft-by-design; bundled GPL-3.0 binary aligns with that posture.",
       "license_spdx": "GPL-3.0-only",
       "license_source": "gomodcache",
       "license_path": "/licenses/github/golangci/golangci-lint/LICENSE"
     },
     {
       "name": "syft",
-      "version": "v1.57.1",
+      "version": "v1.57.2",
       "source": "binary",
       "images": [
         "sbom-tools-slim-musl",
@@ -705,7 +856,7 @@
     },
     {
       "name": "grype",
-      "version": "v0.121.3",
+      "version": "v0.122.1",
       "source": "binary",
       "images": [
         "sbom-tools-slim-musl",

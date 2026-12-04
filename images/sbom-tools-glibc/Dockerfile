@@ -11,12 +11,12 @@ ARG DEBIAN_IMAGE=debian:bookworm-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b
 # shellsentry is built from this image. Keep it on the same Go patch as the
 # goneat-tools builder (currently 1.26.11).
 ARG GO_IMAGE=golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0
-ARG SYFT_VERSION=v1.57.1
-ARG GRYPE_VERSION=v0.121.3
-ARG SYFT_SHA256_AMD64=bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c
-ARG SYFT_SHA256_ARM64=aa3d3e07344f590bcce8d31043b752daa76c8a56c2aa34ceeee63c6168152582
-ARG GRYPE_SHA256_AMD64=e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85
-ARG GRYPE_SHA256_ARM64=b7815598d48da78bfd16f5b98ef28e1bb09c03d34fc8c3e350f99b6ccb3c7cba
+ARG SYFT_VERSION=v1.57.2
+ARG GRYPE_VERSION=v0.122.1
+ARG SYFT_SHA256_AMD64=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+ARG SYFT_SHA256_ARM64=8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6
+ARG GRYPE_SHA256_AMD64=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
+ARG GRYPE_SHA256_ARM64=819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da
 ARG TRIVY_VERSION=v0.76.2
 ARG TRIVY_SHA256_AMD64=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 ARG TRIVY_SHA256_ARM64=ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3
@@ -158,13 +158,19 @@ FROM slim AS runner
 USER root
 
 # Install runner baseline packages + build tools for CGO.
-# libgnutls30 is security-pinned to the patched bookworm-security build (the
-# base image lags the security repo). See manifests/tools.json; availability is
+# libgnutls30, libpam*, libzstd1 and zlib1g are security-pinned to the patched
+# bookworm-security builds (the base image lags the security repo). See manifests/tools.json; availability is
 # enforced by validate-apt-pins.sh and presence by validate-pins.sh.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgnutls30=3.7.9-2+deb12u7 \
     apt=2.6.2 \
     libapt-pkg6.0=2.6.2 \
+    libpam0g=1.5.2-6+deb12u3 \
+    libpam-modules=1.5.2-6+deb12u3 \
+    libpam-modules-bin=1.5.2-6+deb12u3 \
+    libpam-runtime=1.5.2-6+deb12u3 \
+    libzstd1=1.5.4+dfsg2-5+deb12u1 \
+    zlib1g=1:1.2.13.dfsg-1+deb12u1 \
     bash \
     git \
     curl \

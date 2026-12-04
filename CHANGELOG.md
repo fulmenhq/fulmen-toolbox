@@ -2,6 +2,24 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
+## 0.5.17 - 2026-12-03
+
+### Added
+
+- **Go `1.27.4` toolchain** in both full goneat runners, beside the default Go `1.26.11` at `/opt/go`. The `golang.org/toolchain` module for `go1.27.4` is pre-loaded in the runner module cache (`/opt/gopath/pkg/mod`) with the cached Go checksum database lookups, so a module whose `go.mod` declares `go 1.27.4` (or a `toolchain` line), or `GOTOOLCHAIN=go1.27.4`, switches to it with no download. The image build verifies the module against the Go checksum database and against per-architecture `h1:` hashes (`GO_SEED_H1_AMD64`, `GO_SEED_H1_ARM64`), then checks the switch with no network. `GOTOOLCHAIN` stays unset (`auto`). `/opt/go1.27.4` is a stable path (a symlink to the extracted toolchain) for jobs that run as another user or keep their own module cache: they put `/opt/go1.27.4/bin` first on `PATH` and set `GOTOOLCHAIN=local`. New `scripts/test-runner-go.sh` (`make test-goneat-tools-runner-go`, `make test-goneat-tools-runner-glibc-go`, part of `test-all`) runs both toolchains and golangci-lint offline on `go 1.26.11` and `go 1.27.4` fixtures, as the image user and as `--user 1001:1001` with its own caches.
+
+### Changed
+
+- **golangci-lint `v2.14.0`** in both full runners is built with Go `1.27.4` from a new `GO_LINT_IMAGE` builder (`golang:1.27.4-alpine` / `golang:1.27.4-bookworm`, digest-pinned), so it lints modules targeting either runner toolchain. The other bundled Go tools, including goneat, are still built with `GO_IMAGE` (Go `1.26.11`). `validate-pins` checks the new pins and that `GO_IMAGE` and `GO_LINT_IMAGE` carry the `go` and `go-seed-toolchain` patch versions.
+- **`goneat` `v0.6.9` → `v0.6.10`** in the musl slim image and both full runners (Dockerfile ARGs, Makefile bootstrap minimum, `manifests/tools.json`, image README, and built-image version checks). goneat v0.6.10 is inside the 7-day cooling window. The exception runs until 2026-12-10T20:12:23Z (`docs/operations/2026-12-03-cooling-exception.md`).
+- **`npm` `12.2.2` → `12.2.3`** in the musl slim image and both full runners, installed after its sha512 integrity matches `NPM_INTEGRITY`.
+- **`syft` `v1.57.1` → `v1.57.2`** and **`grype` `v0.121.3` → `v0.122.1`** on both full runners and all three sbom-tools images, with per-architecture SHA256 pins.
+- **OS security pins** in the musl goneat images: `libcrypto3` and `libssl3` `3.5.9-r1` → `3.5.10-r0` (OpenSSL 3.5.10 security release). Alpine no longer serves 3.5.9-r1. 3.5.10-r0 is inside the cooling window; the exception runs until 2026-12-08T15:27:55Z.
+- **OS security pins** for CVE-2026-140044: `busybox`, `busybox-binsh` and `ssl_client` `1.37.0-r32` in the musl goneat images (Alpine 3.24) and `1.37.0-r15` in the musl sbom-tools images (Alpine 3.21), one `BUSYBOX_VERSION` ARG per image family. Both are inside the cooling window; the exceptions run until 2026-12-08T09:54:04Z and 2026-12-08T09:53:54Z.
+- **Debian bookworm-security pins** in both glibc runners: `libpam0g`, `libpam-modules`, `libpam-modules-bin` and `libpam-runtime` `1.5.2-6+deb12u3` (CVE-2025-6020), `libzstd1` `1.5.4+dfsg2-5+deb12u1` (CVE-2026-124851) and `zlib1g` `1:1.2.13.dfsg-1+deb12u1` (CVE-2026-85091). libzstd1 and zlib1g are inside the cooling window; the exceptions run until 2026-12-04T18:23:29Z and 2026-12-06T12:43:01Z. `validate-pins` checks the new apk and apt pins against `manifests/tools.json`.
+- **Residual findings.** npm 12.2.3, the newest npm release, bundles `tar` 7.5.22, which carries 19 HIGH findings fixed only in newer tar releases. They are recorded in `docs/operations/2026-12-03-residual-findings-exception.md` and waived in `.trivyignore` until 2026-12-17.
+- `cve-scan` workflow: the tag-membership check reads the tag list through process substitution instead of a pipe into `grep -q`.
+
 ## 0.5.16 - 2026-11-20
 
 ### Changed

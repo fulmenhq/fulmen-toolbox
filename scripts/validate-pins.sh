@@ -32,6 +32,42 @@ get_note_match() {
   ' "$MANIFEST"
 }
 
+check_go_toolchains() {
+	# Two Go toolchains per runner: GO_VERSION (/opt/go, default) built by
+	# GO_IMAGE, and GO_SEED_VERSION (pre-loaded) whose patch GO_LINT_IMAGE carries.
+	local df="$1" label="$2" image="$3" builder_name="$4" lint_name="$5" rc=0
+	local builder gover lint seed h1_amd64 h1_arm64
+	builder=$(get_version "$builder_name" "$image")
+	gover=$(get_version "go" "$image")
+	lint=$(get_version "$lint_name" "$image")
+	seed=$(get_version "go-seed-toolchain" "$image")
+	h1_amd64=$(get_note_match "go-seed-toolchain" "$image" "linux-amd64 h1:[A-Za-z0-9+/]+=*")
+	h1_arm64=$(get_note_match "go-seed-toolchain" "$image" "linux-arm64 h1:[A-Za-z0-9+/]+=*")
+	if [ -z "$lint" ] || [ -z "$seed" ] || [ -z "$h1_amd64" ] || [ -z "$h1_arm64" ]; then
+		echo "❌ Missing manifest entry for $lint_name or go-seed-toolchain (hashes) ($label)"
+		return 1
+	fi
+	check_pin "$df" "$label golangci-lint builder" "ARG GO_LINT_IMAGE=${lint}" || rc=1
+	check_pin "$df" "$label seed go toolchain" "ARG GO_SEED_VERSION=${seed}" || rc=1
+	check_pin "$df" "$label seed toolchain amd64 hash" "ARG GO_SEED_H1_AMD64=${h1_amd64#linux-amd64 }" || rc=1
+	check_pin "$df" "$label seed toolchain arm64 hash" "ARG GO_SEED_H1_ARM64=${h1_arm64#linux-arm64 }" || rc=1
+	case "$builder" in
+	"golang:${gover}-"*) ;;
+	*)
+		echo "❌ $label: GO_IMAGE ($builder) must carry GO_VERSION $gover"
+		rc=1
+		;;
+	esac
+	case "$lint" in
+	"golang:${seed}-"*) ;;
+	*)
+		echo "❌ $label: GO_LINT_IMAGE ($lint) must carry GO_SEED_VERSION $seed"
+		rc=1
+		;;
+	esac
+	return "$rc"
+}
+
 check_pin() {
 	local file="$1" label="$2" needle="$3"
 	# ARG declarations must match the whole line, so an appended character
@@ -190,6 +226,7 @@ check_pin "$goneat_df" "goneat-tools go toolchain" "ARG GO_VERSION=${goneat_gove
 check_pin "$goneat_df" "goneat-tools rust toolchain" "ARG RUST_VERSION=${goneat_rust}" || fail=1
 check_pin "$goneat_df" "goneat-tools pytest" "ARG PYTEST_VERSION=${goneat_pytest}" || fail=1
 check_pin "$goneat_df" "goneat-tools golangci-lint" "ARG GOLANGCI_LINT_VERSION=${goneat_golangci}" || fail=1
+check_go_toolchains "$goneat_df" "goneat-tools" "goneat-tools-runner-musl" "golang-builder" "golang-lint-builder" || fail=1
 
 # goneat-tools-glibc pins
 goneat_glibc_df="$ROOT/images/goneat-tools-glibc/Dockerfile"
@@ -253,6 +290,7 @@ check_pin "$goneat_glibc_df" "goneat-tools-glibc go toolchain" "ARG GO_VERSION=$
 check_pin "$goneat_glibc_df" "goneat-tools-glibc rust toolchain" "ARG RUST_VERSION=${goneat_glibc_rust}" || fail=1
 check_pin "$goneat_glibc_df" "goneat-tools-glibc pytest" "ARG PYTEST_VERSION=${goneat_glibc_pytest}" || fail=1
 check_pin "$goneat_glibc_df" "goneat-tools-glibc golangci-lint" "ARG GOLANGCI_LINT_VERSION=${goneat_glibc_golangci}" || fail=1
+check_go_toolchains "$goneat_glibc_df" "goneat-tools-glibc" "goneat-tools-runner-glibc" "golang-builder-glibc" "golang-lint-builder-glibc" || fail=1
 
 # apt security pins (glibc runners) — inline-pinned in the apt install line,
 # not an ARG. Presence enforced here; availability enforced by validate-apt-pins.sh.
@@ -293,6 +331,39 @@ if [ -z "${zlib_ver:-}" ]; then
 	fail=1
 fi
 check_pin "$goneat_df" "goneat-tools zlib security pin" "ARG ZLIB_VERSION=${zlib_ver}" || fail=1
+
+# busybox security pins (musl images) — one ARG drives busybox, busybox-binsh
+# and ssl_client, so all three manifest rows must agree per image family.
+for fam in "goneat-tools:$goneat_df" "sbom-tools:$sbom_df"; do
+	fam_name="${fam%%:*}"
+	fam_df="${fam#*:}"
+	bb_ver=$(get_version "busybox" "${fam_name}-slim-musl")
+	if [ -z "${bb_ver:-}" ]; then
+		echo "❌ Missing manifest entry for busybox (${fam_name})"
+		fail=1
+		continue
+	fi
+	for bb_pkg in busybox-binsh ssl_client; do
+		if [ "$(get_version "$bb_pkg" "${fam_name}-slim-musl")" != "$bb_ver" ]; then
+			echo "❌ ${bb_pkg} manifest version differs from busybox ${bb_ver} (${fam_name})"
+			fail=1
+		fi
+	done
+	check_pin "$fam_df" "${fam_name} busybox security pin" "ARG BUSYBOX_VERSION=${bb_ver}" || fail=1
+done
+
+# Debian bookworm-security pins (glibc runners), inline in the apt install line.
+for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g; do
+	apt_pkg_ver=$(get_version "$apt_pkg" "goneat-tools-runner-glibc")
+	if [ -z "${apt_pkg_ver:-}" ]; then
+		echo "❌ Missing manifest entry for ${apt_pkg}"
+		fail=1
+		continue
+	fi
+	for df in "$goneat_glibc_df" "$sbom_glibc_df"; do
+		check_pin "$df" "${apt_pkg} security pin" "${apt_pkg}=${apt_pkg_ver}" || fail=1
+	done
+done
 
 # yq release-binary checksums (glibc runners) — recorded in the manifest notes.
 yq_sha_amd64=$(get_note_match "yq-go" "goneat-tools-runner-glibc" "amd64 [0-9a-f]{64}")

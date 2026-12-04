@@ -11,12 +11,12 @@ ARG ALPINE_IMAGE=alpine:3.21@sha256:ee16d92f96db08d9d2d07da48555a27f3a69d8f07590
 # shellsentry is built from this image. Keep it on the same Go patch as the
 # goneat-tools builder (currently 1.26.11).
 ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb
-ARG SYFT_VERSION=v1.57.1
-ARG GRYPE_VERSION=v0.121.3
-ARG SYFT_SHA256_AMD64=bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c
-ARG SYFT_SHA256_ARM64=aa3d3e07344f590bcce8d31043b752daa76c8a56c2aa34ceeee63c6168152582
-ARG GRYPE_SHA256_AMD64=e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85
-ARG GRYPE_SHA256_ARM64=b7815598d48da78bfd16f5b98ef28e1bb09c03d34fc8c3e350f99b6ccb3c7cba
+ARG SYFT_VERSION=v1.57.2
+ARG GRYPE_VERSION=v0.122.1
+ARG SYFT_SHA256_AMD64=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+ARG SYFT_SHA256_ARM64=8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6
+ARG GRYPE_SHA256_AMD64=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
+ARG GRYPE_SHA256_ARM64=819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da
 ARG TRIVY_VERSION=v0.76.2
 ARG TRIVY_SHA256_AMD64=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 ARG TRIVY_SHA256_ARM64=ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3
@@ -27,6 +27,9 @@ ARG GIT_VERSION=2.47.3-r0
 ARG CURL_VERSION=8.14.1-r3
 ARG JQ_VERSION=1.8.2-r0
 ARG YQ_VERSION=4.44.5-r5
+# busybox/busybox-binsh/ssl_client: security pin (CVE-2026-140044); the pinned
+# alpine:3.21 digest ships 1.37.0-r14.
+ARG BUSYBOX_VERSION=1.37.0-r15
 
 # Stage 1: Fetch binaries and stage licenses/notices (kept out of runtime layers)
 FROM ${ALPINE_IMAGE} AS fetcher
@@ -115,12 +118,16 @@ RUN set -eux; \
 FROM ${ALPINE_IMAGE} AS slim
 ARG JQ_VERSION
 ARG YQ_VERSION
+ARG BUSYBOX_VERSION
 
 # Minimal runtime deps (TLS + JSON/YAML shaping)
 RUN apk add --no-cache \
     ca-certificates \
     jq=${JQ_VERSION} \
-    yq-go=${YQ_VERSION}
+    yq-go=${YQ_VERSION} \
+    busybox=${BUSYBOX_VERSION} \
+    busybox-binsh=${BUSYBOX_VERSION} \
+    ssl_client=${BUSYBOX_VERSION}
 
 # Standard location for license texts and notices (transparency / compliance support)
 RUN set -eux; \
