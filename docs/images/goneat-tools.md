@@ -26,16 +26,16 @@ See `docs/images/tag-taxonomy.md` for canonical tags and alias mappings.
 
 ### Polyglot Build Toolchains (runner variants only)
 
-| Toolchain       | Capabilities                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| **Rust**        | rustup, rustc, cargo, rustfmt, clippy, 7 cross-compilation targets                                     |
-| **Cargo tools** | cargo-deny, cargo-audit, cargo-zigbuild, cargo-nextest, cbindgen                                       |
-| **Go**          | Full toolchain with CGO_ENABLED=1; `golangci-lint` v2 (bundled, built in-runner against the pinned Go) |
-| **Zig**         | Cross-compilation backend for cargo-zigbuild                                                           |
-| **Python**      | python3, uv, maturin (PyO3/Rust bindings), pytest, ruff (lint + format)                                |
-| **Node**        | npm, napi-rs CLI for native addon builds                                                               |
-| **SBOM**        | syft, grype                                                                                            |
-| **Shell**       | shellsentry                                                                                            |
+| Toolchain       | Capabilities                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Rust**        | rustup, rustc, cargo, rustfmt, clippy, 7 cross-compilation targets                                                                   |
+| **Cargo tools** | cargo-deny, cargo-audit, cargo-zigbuild, cargo-nextest, cbindgen                                                                     |
+| **Go**          | Go 1.26.11 at `/opt/go` (default) and Go 1.27.4 pre-loaded (`/opt/go1.27.4`); CGO_ENABLED=1; `golangci-lint` v2 built with Go 1.27.4 |
+| **Zig**         | Cross-compilation backend for cargo-zigbuild                                                                                         |
+| **Python**      | python3, uv, maturin (PyO3/Rust bindings), pytest, ruff (lint + format)                                                              |
+| **Node**        | npm, napi-rs CLI for native addon builds                                                                                             |
+| **SBOM**        | syft, grype                                                                                                                          |
+| **Shell**       | shellsentry                                                                                                                          |
 
 ### Runner Variant Comparison
 
@@ -57,6 +57,16 @@ See `docs/images/tag-taxonomy.md` for canonical tags and alias mappings.
 > explicitly (and use `:=`/`override`, not `?=`, in Makefiles — the image env
 > otherwise silently wins). See
 > [Container Usage Patterns → Troubleshooting](../user-guide/container-usage-patterns.md#go-cross-compilation-fails-with-gcc-error-unrecognized-command-line-option--m64).
+
+> **Go 1.27 — two toolchains.** The default `go` is Go 1.26.11 at `/opt/go`.
+> Go 1.27.4 is pre-loaded and verified at build time. Jobs that run as the image
+> user with the image `GOPATH`/`GOMODCACHE` switch to it automatically when
+> `go.mod` declares exactly `go 1.27.4` (or `GOTOOLCHAIN=go1.27.4`). Jobs that
+> run as another user (for example `--user 1001:1001`) or use their own module
+> cache put `/opt/go1.27.4/bin` first on `PATH` and set `GOTOOLCHAIN=local`;
+> `go` and `gofmt` are then Go 1.27.4 with no download. Do not use
+> `actions/setup-go` or `GOSUMDB=off` with either approach. Tools that call
+> `gofmt` directly use the first `gofmt` on `PATH`.
 
 > **Python lint/format parity — `ruff` is included.** `goneat format` and
 > `goneat assess` auto-detect Python sources and dispatch to `ruff`, so the
