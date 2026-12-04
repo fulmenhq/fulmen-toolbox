@@ -2,7 +2,7 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
-## 0.5.17 - 2026-12-03
+## 0.5.17 - 2026-12-04
 
 ### Added
 

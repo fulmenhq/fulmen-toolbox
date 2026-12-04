@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.5.17 (2026-12-03)
+## v0.5.17 (2026-12-04)
 
 **Go 1.27.4 toolchain, goneat v0.6.10, npm 12.2.3, syft v1.57.2, grype v0.122.1, OS security pins**
 
