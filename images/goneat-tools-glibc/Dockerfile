@@ -726,4 +726,21 @@ PY
 RUN chmod -R a+rX /licenses /notices /opt && \
     chown -R node:node /opt/gopath /opt/cargo /opt/rustup /opt/go /opt/zig
 
+# Stable path to the pre-loaded GO_SEED_VERSION toolchain, for jobs that run as
+# another user (for example --user 1001:1001) or keep their own writable module
+# cache, where the go command cannot switch from the image cache. Such jobs put
+# /opt/go<GO_SEED_VERSION>/bin first on PATH and set GOTOOLCHAIN=local. The
+# path is a symlink to the extracted toolchain module, so it adds no size.
+ARG GO_SEED_VERSION
+RUN set -eux; \
+    case "$(uname -m)" in \
+      x86_64) GO_ARCH="amd64" ;; \
+      aarch64) GO_ARCH="arm64" ;; \
+      *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    ln -s "/opt/gopath/pkg/mod/golang.org/toolchain@v0.0.1-go${GO_SEED_VERSION}.linux-${GO_ARCH}" "/opt/go${GO_SEED_VERSION}"; \
+    GOTOOLCHAIN=local "/opt/go${GO_SEED_VERSION}/bin/go" version | \
+      grep -qx "go version go${GO_SEED_VERSION} linux/${GO_ARCH}"; \
+    test -x "/opt/go${GO_SEED_VERSION}/bin/gofmt"
+
 USER node
