@@ -1,5 +1,23 @@
 # Release Notes
 
+## v0.5.18 (2026-12-04)
+
+**goneat v0.6.11, shfmt v3.15.0**
+
+The musl slim image and both full goneat runners ship goneat v0.6.11 and shfmt v3.15.0. goneat v0.6.11 recommends shfmt 3.15.0, so formatting checks in the images match local tooling on that version. shfmt 3.15 indents some continuation lines differently from 3.13.1; scripts formatted with one version can be reported by the other. Both pins are inside the 7-day cooling window; the exceptions are in `docs/operations/2026-12-04-cooling-exception.md`, the last ending 2026-12-11T21:16:03Z. The npm-bundled `tar` residual findings from v0.5.17 are unchanged: npm 12.2.3 is still the newest npm release, and the waiver runs until the 2026-12-17 recheck.
+
+### Changes
+
+| Area                     | Change                          |
+| ------------------------ | ------------------------------- |
+| slim + both full runners | `goneat` `v0.6.10` → `v0.6.11`  |
+| slim + both full runners | `shfmt` `v3.13.1` → `v3.15.0`   |
+| repository assess        | shfmt in check mode             |
+
+### Upgrade notes
+
+Consumers pinned to `:v0.5.17` should retag to `:v0.5.18` after GA. Repositories that format shell scripts with shfmt 3.13 locally may see formatting reports from the images; format with shfmt 3.15.0 or use forms both versions agree on. Full detail: `docs/releases/v0.5.18.md`.
+
 ## v0.5.17 (2026-12-04)
 
 **Go 1.27.4 toolchain, goneat v0.6.10, npm 12.2.3, syft v1.57.2, grype v0.122.1, OS security pins**

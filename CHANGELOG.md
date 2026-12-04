@@ -2,6 +2,14 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
+## 0.5.18 - 2026-12-04
+
+### Changed
+
+- **`goneat` `v0.6.10` → `v0.6.11`** in the musl slim image and both full runners (Dockerfile ARGs, Makefile bootstrap minimum, `manifests/tools.json`, image README, and built-image version checks). goneat v0.6.11 is inside the 7-day cooling window. The exception runs until 2026-12-11T21:16:03Z (`docs/operations/2026-12-04-cooling-exception.md`).
+- **`shfmt` `v3.13.1` → `v3.15.0`** in the musl slim image and both full runners (Dockerfile ARGs, `manifests/tools.json`, image README). shfmt v3.15.0 is inside the 7-day cooling window. The exception runs until 2026-12-08T14:26:00Z. shfmt 3.15 indents some continuation lines differently from 3.13; shell scripts formatted with one version can be reported by the other.
+- `.goneat/assess.yaml`: shfmt runs in check mode (`fix: false`), so assess reports shell formatting differences without rewriting files.
+
 ## 0.5.17 - 2026-12-04
 
 ### Added

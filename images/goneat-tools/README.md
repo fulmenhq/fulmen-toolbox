@@ -16,10 +16,10 @@ This image bundles upstream license texts under `/licenses/` and upstream notice
 | Prettier (3.9.6)                                   | JSON, Markdown, YAML formatting   | npm        |
 | Biome (2.5.15)                                     | JS/TS/JSON lint/format            | npm        |
 | yamlfmt (v0.21.0)                                  | Dedicated YAML formatting/linting | Go binary  |
-| shfmt (v3.13.1)                                    | Shell script formatting           | Go binary  |
+| shfmt (v3.15.0)                                    | Shell script formatting           | Go binary  |
 | checkmake (v0.3.2)                                 | Makefile linting                  | Go binary  |
 | actionlint (v1.7.12)                               | GitHub Actions workflow linting   | Go binary  |
-| goneat (v0.6.10)                                   | Format, lint and assessment CLI   | Go binary  |
+| goneat (v0.6.11)                                   | Format, lint and assessment CLI   | Go binary  |
 | jq (1.8.2-r0)                                      | JSON processing/filtering         | Alpine pkg |
 | yq-go (4.53.3-r2)                                  | YAML processing/filtering         | Alpine pkg |
 | ripgrep (15.1.0-r0)                                | Fast text search/search & replace | Alpine pkg |

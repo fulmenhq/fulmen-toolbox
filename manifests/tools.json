@@ -495,7 +495,7 @@
     },
     {
       "name": "shfmt",
-      "version": "v3.13.1",
+      "version": "v3.15.0",
       "source": "go",
       "images": [
         "goneat-tools-slim-musl",
@@ -537,7 +537,7 @@
     },
     {
       "name": "goneat",
-      "version": "v0.6.10",
+      "version": "v0.6.11",
       "source": "go",
       "images": [
         "goneat-tools-slim-musl",
