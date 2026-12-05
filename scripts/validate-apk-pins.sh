@@ -56,16 +56,27 @@ check_pkg() {
 	fail=1
 }
 
-# Process each unique Alpine base image
-for alpine_img in "node:22-alpine" "alpine:3.21"; do
-	# Extract APK pins for this Alpine image
-	case "$alpine_img" in
-	"node:22-alpine")
-		image_filter="goneat-tools"
-		;;
-	"alpine:3.21")
-		image_filter="sbom-tools"
-		;;
+# dockerfile_arg <dockerfile> <name>: print the default of ARG <name>.
+dockerfile_arg() {
+	local value
+	value=$(sed -n "s/^ARG $2=//p" "$1" | head -n1)
+	if [ -z "$value" ]; then
+		echo "ARG $2 not found in $1" >&2
+		exit 1
+	fi
+	printf '%s\n' "$value"
+}
+
+# Check against the digest-pinned base images the Dockerfiles build from,
+# not floating tags, so a new Alpine release behind a tag does not change
+# which repository is queried.
+GONEAT_BASE=$(dockerfile_arg "$ROOT/images/goneat-tools/Dockerfile" NODE_IMAGE)
+SBOM_BASE=$(dockerfile_arg "$ROOT/images/sbom-tools/Dockerfile" ALPINE_IMAGE)
+
+for image_filter in goneat-tools sbom-tools; do
+	case "$image_filter" in
+	goneat-tools) alpine_img="$GONEAT_BASE" ;;
+	sbom-tools) alpine_img="$SBOM_BASE" ;;
 	esac
 
 	# Get packages for this base image

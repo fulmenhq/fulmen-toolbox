@@ -8,11 +8,11 @@ The musl slim image and both full goneat runners ship goneat v0.6.11 and shfmt v
 
 ### Changes
 
-| Area                     | Change                          |
-| ------------------------ | ------------------------------- |
-| slim + both full runners | `goneat` `v0.6.10` → `v0.6.11`  |
-| slim + both full runners | `shfmt` `v3.13.1` → `v3.15.0`   |
-| repository assess        | shfmt in check mode             |
+| Area                     | Change                         |
+| ------------------------ | ------------------------------ |
+| slim + both full runners | `goneat` `v0.6.10` → `v0.6.11` |
+| slim + both full runners | `shfmt` `v3.13.1` → `v3.15.0`  |
+| repository assess        | shfmt in check mode            |
 
 ### Upgrade notes
 
