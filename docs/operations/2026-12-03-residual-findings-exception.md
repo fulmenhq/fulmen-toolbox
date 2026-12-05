@@ -42,3 +42,7 @@ Recheck at every release and no later than 2026-12-17:
 
 1. Check for an npm release that bundles a fixed tar and is outside the 7-day cooling window. If one exists, bump `NPM_VERSION` and `NPM_INTEGRITY` and rescan.
 2. Rescan every image with no `.trivyignore`. Remove the waived entries that no longer appear, and update or close this document.
+
+### Recheck log
+
+- 2026-12-04 (v0.5.18): npm 12.2.3 (2026-11-18) is still the newest npm release and still depends on `tar` `^7.5.22`. No npm release bundles a fixed tar. The waiver stands until 2026-12-17.

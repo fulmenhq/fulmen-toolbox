@@ -14,7 +14,7 @@ lint:
   shell:
     shfmt:
       enabled: true
-      fix: true
+      fix: false
     shellcheck:
       enabled: false
       path: ""

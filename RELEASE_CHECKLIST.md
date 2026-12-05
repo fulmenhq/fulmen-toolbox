@@ -23,6 +23,7 @@ This is the SOP for publishing a new `fulmen-toolbox` release (semver-driven).
   release post-mortem). Any non-success in this window must be
   understood and either resolved or explicitly accepted before tagging.
 
+- [ ] Local image builds and scans use the Docker context set up for this repository: `docker context show` names it before any `make build-*`, `make test-*` or scan step. Set it explicitly with `docker context use <context>` after starting the VM.
 - [ ] Ensure `VERSION` reflects the intended semver (`make bump-*` to adjust)
 - [ ] Set release env vars (avoid cross-repo collisions):
   - `FULMEN_TOOLBOX_RELEASE_TAG` (must be `v<semver>`, e.g. `v0.2.2`)
