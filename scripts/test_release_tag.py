@@ -19,7 +19,16 @@ VERSION = "1.2.3"
 TAG = "v" + VERSION
 TAGGER_NAME = "Release Tagger"
 TAGGER_EMAIL = "tagger@example.test"
-TOOLS = ("git", "gpg", "gpgconf", "bash")
+TOOLS = ("git", "gpg", "gpgconf", "bash", "python3")
+
+CLOSED_RECORD = """---
+title: Example residual findings
+date: "2026-11-02"
+approved_by: "@maintainer"
+status: closed
+closed: "2026-11-20"
+---
+"""
 
 
 def clean_env():
@@ -152,7 +161,10 @@ class ReleaseRepo:
             run(self.clone, env, "git", "config", key, value)
         run(self.clone, env, "git", "checkout", "--quiet", "-b", "main")
         Path(self.clone, "VERSION").write_text(VERSION + "\n")
-        run(self.clone, env, "git", "add", "VERSION")
+        ops = Path(self.clone, "docs", "operations")
+        ops.mkdir(parents=True)
+        (ops / "2026-11-02-residual-findings-exception.md").write_text(CLOSED_RECORD)
+        run(self.clone, env, "git", "add", "VERSION", "docs")
         run(self.clone, env, "git", "commit", "--quiet", "-m", "init")
         run(self.clone, env, "git", "push", "--quiet", "origin", "main")
         self.vars = {
@@ -173,6 +185,14 @@ class ReleaseRepo:
 
     def git(self, *args, stdin=None):
         return run(self.clone, clean_env(), "git", *args, stdin=stdin)
+
+    def commit_and_push(self, path, text):
+        f = Path(self.clone, path)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+        self.git("add", path)
+        self.git("commit", "--quiet", "-m", f"update {path}")
+        self.git("push", "--quiet", "origin", "main")
 
     def local_tag_exists(self):
         return self.git("tag", "--list", TAG).strip() != ""
@@ -618,6 +638,91 @@ class TestReleaseTagHappyPath(ReleaseTagTestCase):
             or f"signer:  {self.keys.sign_b}" in out,
             f"signer is not one of the primary's signing subkeys:\n{out}",
         )
+
+
+COOLING_RECORD = """---
+title: Example cooling exception
+date: "2026-12-04"
+approved_by: {approver}
+until: "2026-12-11T21:16:03Z"
+---
+
+| Package | Version | Published            | Until                |
+| ------- | ------- | -------------------- | -------------------- |
+| alpha   | v1.0.0  | 2026-12-04T21:16:03Z | 2026-12-11T21:16:03Z |
+"""
+
+# Recheck dates in the past by the real clock: release-tag.sh clears the test
+# clock override, so only a date that has already passed is deterministic.
+OVERDUE_RECORD = """---
+title: Example residual findings
+date: "2000-01-01"
+approved_by: "@maintainer"
+status: open
+recheck: "2000-01-02"
+---
+"""
+
+
+class TestReleaseTagExceptionRecords(ReleaseTagTestCase):
+    COOLING = "docs/operations/2026-12-04-cooling-exception.md"
+    OVERDUE = "docs/operations/2000-01-01-residual-findings-exception.md"
+
+    def test_unapproved_exception_blocks_create(self):
+        r = self.repo()
+        r.commit_and_push(self.COOLING, COOLING_RECORD.format(approver='""'))
+        out, rc = r.script("create")
+        self.expect_fail(out, rc, "approved_by is missing or empty")
+        self.assertIn("do not validate", out)
+        self.assertFalse(
+            r.local_tag_exists(), "tag created with an unapproved exception"
+        )
+
+        r.commit_and_push(self.COOLING, COOLING_RECORD.format(approver='"@maintainer"'))
+        out, rc = r.script("create")
+        self.assertEqual(rc, 0, f"create failed after approval:\n{out}")
+
+    def test_overdue_recheck_blocks_create_despite_clock_override(self):
+        r = self.repo()
+        r.commit_and_push(self.OVERDUE, OVERDUE_RECORD)
+        env = r.env()
+        env["FULMEN_TOOLBOX_EXCEPTIONS_TODAY"] = "2000-01-01"
+        out, rc = r.script("create", env)
+        self.expect_fail(out, rc, "recheck 2000-01-02 has passed")
+        self.assertFalse(r.local_tag_exists(), "tag created with an overdue recheck")
+
+    def test_overdue_recheck_blocks_push(self):
+        r = self.repo()
+        r.commit_and_push(self.OVERDUE, OVERDUE_RECORD)
+        # A tag made outside create: push must still refuse.
+        r.sign_tag_with(TAG, self.keys.sign_a + "!")
+        out, rc = r.script("push")
+        self.expect_fail(out, rc, "recheck 2000-01-02 has passed")
+        self.assertFalse(
+            r.remote_tag_exists(), "push published the tag with an overdue recheck"
+        )
+
+    def test_missing_records_directory_blocks_create(self):
+        r = self.repo()
+        r.git("rm", "-r", "--quiet", "docs/operations")
+        r.git("commit", "--quiet", "-m", "drop records")
+        r.git("push", "--quiet", "origin", "main")
+        out, rc = r.script("create")
+        self.expect_fail(out, rc, "is not a directory")
+        self.assertFalse(r.local_tag_exists())
+
+    def test_symlinked_records_directory_blocks_create(self):
+        r = self.repo()
+        outside = os.path.join(r.root, "outside")
+        shutil.copytree(os.path.join(r.clone, "docs"), outside)
+        r.git("rm", "-r", "--quiet", "docs")
+        os.symlink(outside, os.path.join(r.clone, "docs"))
+        r.git("add", "docs")
+        r.git("commit", "--quiet", "-m", "records via symlink")
+        r.git("push", "--quiet", "origin", "main")
+        out, rc = r.script("create")
+        self.expect_fail(out, rc, "is a symlink")
+        self.assertFalse(r.local_tag_exists())
 
 
 if __name__ == "__main__":

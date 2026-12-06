@@ -1,7 +1,7 @@
 ---
 title: v0.5.18 cooling exception (goneat, shfmt)
 date: "2026-12-04"
-approved_by: ""
+approved_by: "@3leapsdave"
 until: "2026-12-11T21:16:03Z"
 ---
 

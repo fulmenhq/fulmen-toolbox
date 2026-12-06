@@ -6,7 +6,8 @@ set -euo pipefail
 #
 # Usage: release-tag.sh create|verify|push
 #
-#   create  run all guards, create a GPG-signed annotated tag on HEAD, then
+#   create  run all guards (including the exception records in
+#           docs/operations, checked by validate_exceptions.py --release), create a GPG-signed annotated tag on HEAD, then
 #           verify it; a tag that fails verification is deleted (only the tag
 #           this invocation created) and the script exits non-zero
 #   verify  verify an existing local tag (signature, signer, tagger, target)
@@ -233,6 +234,18 @@ guard_remote_tag_absent() {
 	fi
 }
 
+guard_exceptions() {
+	local root
+	command -v python3 >/dev/null || die "python3 is required to validate the exception records"
+	root=$(git rev-parse --show-toplevel)
+	# Real date only: the test clock override never reaches a release tag.
+	if ! env -u FULMEN_TOOLBOX_EXCEPTIONS_TODAY \
+		python3 -I "$(dirname "${BASH_SOURCE[0]}")/validate_exceptions.py" --release \
+		--root "${root}" "${root}/docs/operations"; then
+		die "exception records in docs/operations do not validate; fix them on ${BRANCH} before tagging"
+	fi
+}
+
 guard_signing_vars() {
 	require_var FULMEN_TOOLBOX_PGP_KEY_ID "40-hex fingerprint or 16-hex long key id of the release signing key"
 	require_var FULMEN_TOOLBOX_GPG_HOMEDIR "isolated gpg homedir holding the release signing key"
@@ -309,6 +322,7 @@ verify_tag() {
 cmd_create() {
 	guard_tag_version
 	guard_repo_state
+	guard_exceptions
 	guard_tag_absent
 	guard_signing_vars
 	normalize_selector "${FULMEN_TOOLBOX_PGP_KEY_ID}"
@@ -353,6 +367,7 @@ cmd_push() {
 	guard_tag_version
 	tag=${FULMEN_TOOLBOX_RELEASE_TAG}
 	guard_repo_state
+	guard_exceptions
 	guard_signing_vars
 	normalize_selector "${FULMEN_TOOLBOX_PGP_KEY_ID}"
 	resolve_key

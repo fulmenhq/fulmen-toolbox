@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Verify signed per-image checksum manifests for a release.
 #
-# Usage: release-verify.sh signatures|digests|pin <tag> [dir]
+# Usage: release-verify.sh signatures|digests|cosign|pin <tag> [dir]
 #
 #   signatures  every SHA256SUMS-<image> in <dir> has a .asc and a .minisig;
 #               each .asc is exactly one good signature by the pinned signing
@@ -14,6 +14,13 @@ set -euo pipefail
 #   digests     runs the signatures check, then requires every image
 #               reference listed in the manifests to resolve on the registry
 #               to exactly the digest recorded for it
+#   cosign      runs the digests check, then, for each signed manifest, takes
+#               the image's index digest from the manifest and its platform
+#               manifests from the registry, and runs cosign-release.sh verify
+#               on every name the manifest lists (index signature; each
+#               platform's signature and SPDX attestation) against the release
+#               workflow identity at <tag>. Needs the SBOMs in <dir>
+#               (release-download fetches them).
 #   pin         checks the committed pin alone: anchors, keys, one signing
 #               subkey, no secret key material (no manifests needed)
 #
@@ -52,7 +59,7 @@ PIN_MINI="docs/security/release-minisign.pub"
 ASSET_PGP="fulmen-toolbox-release-signing-key.asc"
 ASSET_MINI="fulmenhq-release-signing.pub"
 
-[ -n "${TAG}" ] || die "usage: release-verify.sh signatures|digests|pin <tag> [dir]"
+[ -n "${TAG}" ] || die "usage: release-verify.sh signatures|digests|cosign|pin <tag> [dir]"
 
 # Trust inputs, set by load_trust.
 TRUST_HOME=""
@@ -61,8 +68,12 @@ TRUST_MINI=""
 PRIMARY=""
 SUBKEY=""
 TRUST_SOURCE=""
+COSIGN_TMP=""
 
 cleanup() {
+	if [ -n "${COSIGN_TMP}" ]; then
+		rm -rf "${COSIGN_TMP}"
+	fi
 	if [ -n "${TRUST_HOME}" ]; then
 		gpgconf --homedir "${TRUST_HOME}/gpg" --kill all >/dev/null 2>&1 || true
 		rm -rf "${TRUST_HOME}"
@@ -325,9 +336,46 @@ cmd_digests() {
 	echo "verified: ${total} image reference(s) for ${TAG} match their signed digests"
 }
 
+cmd_cosign() {
+	local m image digests names registry owner prefix tmp total=0
+	command -v cosign >/dev/null || die "cosign is required"
+	# Only manifests whose signatures and registry digests verify are trusted
+	# to name the images and index digests to check.
+	(cmd_digests) || die "manifest digests did not verify; cosign not checked"
+	load_manifests
+	COSIGN_TMP=$(mktemp -d)
+	tmp=${COSIGN_TMP}
+	for m in "${MANIFESTS[@]}"; do
+		image=${m##*/SHA256SUMS-}
+		digests=$(awk 'NF { print $1 }' "${m}" | sort -u)
+		[ "$(printf '%s\n' "${digests}" | wc -l | tr -d ' ')" = "1" ] ||
+			die "${m##*/} names more than one digest"
+		# ghcr.io/<owner>/<name>:<tag> for every line; one registry and owner.
+		prefix=$(awk 'NF { r = $2; sub(/\/[^\/]*$/, "", r); print r }' "${m}" | sort -u)
+		[ "$(printf '%s\n' "${prefix}" | wc -l | tr -d ' ')" = "1" ] ||
+			die "${m##*/} names more than one registry repository prefix"
+		registry=${prefix%%/*}
+		owner=${prefix#*/}
+		names=$(awk 'NF { r = $2; sub(/^.*\//, "", r); sub(/:[^:]*$/, "", r); print r }' "${m}" | sort -u)
+		grep -qxF "${image}" <<<"${names}" || die "${m##*/} does not list ${image} itself"
+		"${ROOT}/scripts/image-digests.sh" "${prefix}/${image}@${digests}" >"${tmp}/DIGESTS-${image}" ||
+			die "cannot read the platform manifests of ${prefix}/${image}@${digests}"
+		# shellcheck disable=SC2046 # one alias per word
+		REGISTRY="${registry}" OWNER="${owner}" \
+			CERT_IDENTITY="https://github.com/${owner}/fulmen-toolbox/.github/workflows/release.yml@refs/tags/${TAG}" \
+			CERT_ISSUER="https://token.actions.githubusercontent.com" \
+			"${ROOT}/scripts/cosign-release.sh" verify "${image}" "${TAG#v}" "${tmp}/DIGESTS-${image}" "${DIR}" \
+			$(printf '%s\n' "${names}" | grep -vxF "${image}") ||
+			die "cosign verification failed for ${image}"
+		total=$((total + $(printf '%s\n' "${names}" | wc -l | tr -d ' ')))
+	done
+	echo "verified: cosign signatures and SBOM attestations for ${total} published name(s) of ${TAG}"
+}
+
 case "${CMD}" in
 signatures) cmd_signatures ;;
 digests) cmd_digests ;;
+cosign) cmd_cosign ;;
 pin) cmd_pin ;;
-*) die "usage: release-verify.sh signatures|digests|pin <tag> [dir]" ;;
+*) die "usage: release-verify.sh signatures|digests|cosign|pin <tag> [dir]" ;;
 esac

@@ -6,6 +6,7 @@ on:
       - "schemas/**"
       - "scripts/**"
       - "images/**"
+      - "docs/operations/**"
       - "Makefile"
       - ".github/workflows/**"
   push:
@@ -15,6 +16,7 @@ on:
       - "schemas/**"
       - "scripts/**"
       - "images/**"
+      - "docs/operations/**"
       - "Makefile"
       - ".github/workflows/**"
 jobs:
@@ -67,10 +69,16 @@ jobs:
           GOBIN: ${{ github.workspace }}/bin
       - name: Add GOBIN to PATH
         run: echo "${{ github.workspace }}/bin" >> "$GITHUB_PATH"
+      - name: Validate exception records
+        run: |
+          make test-validate-exceptions
+          make validate-exceptions
       - name: Validate manifest schema
         run: make validate-manifest
       - name: Validate APK pins on amd64 and arm64
         run: make validate-apk-pins
+      - name: Validate APT pins on amd64 and arm64
+        run: make validate-apt-pins
       - name: Validate baseline profiles
         run: make validate-profiles
       - name: Lint workflows (yamlfmt)
