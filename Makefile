@@ -18,7 +18,7 @@
 .PHONY: cache-init cache-clear
 .PHONY: inventory-goneat-tools-runner inventory-goneat-tools-runner-glibc
 .PHONY: clean help bump-major bump-minor bump-patch lint-sh fmt-sh prereqs bootstrap bootstrap-tools size
-.PHONY: validate-manifest validate-apk-pins validate-apt-pins validate-pins validate-profiles validate-licenses
+.PHONY: validate-manifest validate-apk-pins validate-apt-pins validate-pins validate-profiles validate-licenses validate-exceptions test-validate-exceptions
 .PHONY: lint-workflows lint-dockerfiles
 .PHONY: quality precommit prepush pr-final check-clean check-quick
 .PHONY: catalog
@@ -26,7 +26,7 @@
 .PHONY: release-export-keys release-export-gpg-key release-export-minisign-key
 .PHONY: release-tag release-tag-verify release-tag-push test-release-tag test-release-verify test-validate-licenses-ci release-verify-pin
 .PHONY: verify-release-key verify-minisign-key verify-release-digests
-.PHONY: release-verify-key release-verify-signatures release-verify-digests
+.PHONY: release-verify-key release-verify-signatures release-verify-digests release-verify-cosign
 .PHONY: validate-subsystems validate-subsystem-echo-proxy-fixture validate-subsystem-authentik-idp
 .PHONY: test-subsystem-echo-proxy-fixture test-subsystem-authentik-idp
 
@@ -733,6 +733,13 @@ validate-apk-pins:
 validate-apt-pins:
 	@$(VALIDATE_APT_PINS)
 
+## Validate exception records in docs/operations (approval, dates, cooling rows)
+validate-exceptions:
+	@python3 -I scripts/validate_exceptions.py
+
+test-validate-exceptions: ## Run the exception-record validator tests
+	python3 -I scripts/test_validate_exceptions.py -v
+
 ## Validate Dockerfiles conform to baseline profiles
 validate-profiles:
 	@$(VALIDATE_PROFILES)
@@ -811,7 +818,7 @@ lint-dockerfiles:
 	fi
 
 ## Quality bundle: manifest validation + profile validation + workflow lint + dockerfile lint
-quality: test-validate-licenses-ci validate-manifest validate-pins validate-apk-pins validate-apt-pins validate-profiles lint-workflows lint-dockerfiles lint-sh
+quality: test-validate-licenses-ci test-validate-exceptions validate-exceptions validate-manifest validate-pins validate-apk-pins validate-apt-pins validate-profiles lint-workflows lint-dockerfiles lint-sh
 
 ## Precommit bundle: quality checks
 precommit:
@@ -823,6 +830,8 @@ check-quick:
 	@echo "Quick validation (no Docker required)..."
 	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 	@$(MAKE) test-validate-licenses-ci
+	@$(MAKE) test-validate-exceptions
+	@$(MAKE) validate-exceptions
 	@$(MAKE) validate-pins
 	@$(MAKE) lint-workflows
 	@$(MAKE) lint-dockerfiles
@@ -1022,6 +1031,9 @@ release-verify-signatures: ## Verify every SHA256SUMS-* manifest against the rel
 
 release-verify-digests: ## Verify each image ref in the signed manifests resolves to its signed digest (cf. verify-release-digests: tags exist)
 	@scripts/release-verify.sh digests $(FULMEN_TOOLBOX_RELEASE_TAG) $(DIST_RELEASE)
+
+release-verify-cosign: ## Run release-verify-digests, then verify cosign signatures and SBOM attestations for every published name (needs the SBOMs from release-download)
+	@scripts/release-verify.sh cosign $(FULMEN_TOOLBOX_RELEASE_TAG) $(DIST_RELEASE)
 
 release-upload: verify-release-key verify-minisign-key ## Verify keys and signatures, then upload them to the GitHub Release
 	@scripts/release-verify.sh signatures $(FULMEN_TOOLBOX_RELEASE_TAG) $(DIST_RELEASE)

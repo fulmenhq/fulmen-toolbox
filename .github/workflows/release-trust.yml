@@ -7,6 +7,7 @@ on:
       - "scripts/cosign-release.sh"
       - "scripts/verify-release-pgp.sh"
       - "scripts/test_release_*.py"
+      - "scripts/validate_exceptions.py"
       - "keys/**"
       - "docs/security/**"
       - "Makefile"

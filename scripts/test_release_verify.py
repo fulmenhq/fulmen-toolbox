@@ -499,6 +499,139 @@ class TestReleaseSign(VerifyTestCase):
         self.assertEqual(self.snapshot(), before)
 
 
+# docker stub for release-verify.sh cosign: every reference resolves to
+# STUB_INDEX, an index naming STUB_ARM (linux/arm64) and STUB_AMD (linux/amd64).
+DOCKER_STUB = """#!/usr/bin/env bash
+case " $* " in
+*" --raw "*)
+	printf '{"mediaType":"application/vnd.oci.image.index.v1+json","manifests":['
+	printf '{"digest":"%s","platform":{"os":"linux","architecture":"arm64"}},' "$STUB_ARM"
+	printf '{"digest":"%s","platform":{"os":"linux","architecture":"amd64"}}]}\\n' "$STUB_AMD"
+	;;
+*"/other:"*".Manifest.Digest"* | *".Manifest.Digest"*"/other:"*) printf '"%s"\\n' "$STUB_ARM" ;;
+*".Manifest.Digest"*) printf '"%s"\\n' "$STUB_INDEX" ;;
+*".Manifest}}"*) printf '{"digest":"%s"}\\n' "$STUB_INDEX" ;;
+*) echo "unexpected docker call: $*" >&2; exit 1 ;;
+esac
+"""
+
+# cosign stub: log each call; fail any call naming COSIGN_FAIL_ON.
+COSIGN_LOG_STUB = """#!/usr/bin/env bash
+echo "$*" >> "$COSIGN_LOG"
+if [ -n "${COSIGN_FAIL_ON:-}" ]; then
+	case " $* " in *"$COSIGN_FAIL_ON"*) exit 1 ;; esac
+fi
+"""
+
+
+class TestVerifyCosign(VerifyTestCase):
+    """release-verify.sh cosign: signed manifests first, then every listed
+    name x (index + each platform) against the release workflow identity."""
+
+    INDEX = "sha256:" + "a" * 64
+    ARM = "sha256:" + "1" * 64
+    AMD = "sha256:" + "3" * 64
+
+    def setUp(self):
+        super().setUp()
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        for name, body in (("docker", DOCKER_STUB), ("cosign", COSIGN_LOG_STUB)):
+            (self.bin / name).write_text(body)
+            (self.bin / name).chmod(0o755)
+        self.log = self.root / "cosign.log"
+        for image in IMAGES:
+            for arch in ("arm64", "amd64"):
+                (self.dist / f"sbom-{image}-{TAG[1:]}-linux-{arch}.json").write_text(
+                    arch
+                )
+
+    def run_cosign(self, fail_on=""):
+        e = clean_env()
+        e.update(
+            PATH=f"{self.bin}:{e['PATH']}",
+            COSIGN_LOG=str(self.log),
+            COSIGN_FAIL_ON=fail_on,
+            STUB_INDEX=self.INDEX,
+            STUB_ARM=self.ARM,
+            STUB_AMD=self.AMD,
+        )
+        out, rc = run(
+            [
+                "bash",
+                self.repo / "scripts" / "release-verify.sh",
+                "cosign",
+                TAG,
+                self.dist,
+            ],
+            env=e,
+            check=False,
+        )
+        calls = self.log.read_text().splitlines() if self.log.exists() else []
+        return out, rc, calls
+
+    def add_alias(self, image, alias):
+        m = self.dist / f"SHA256SUMS-{image}"
+        m.write_text(m.read_text() + f"{self.INDEX}  ghcr.io/example/{alias}:{TAG}\n")
+        self.real.sign_manifest(m, image, TAG[1:])
+
+    def test_every_name_index_and_platform_verified(self):
+        self.add_alias(IMAGES[0], "tools-a-alias")
+        out, rc, calls = self.run_cosign()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("for 3 published name(s) of v1.2.3", out)
+        identity = (
+            "https://github.com/example/fulmen-toolbox/.github/workflows/"
+            f"release.yml@refs/tags/{TAG}"
+        )
+        for name in (IMAGES[0], "tools-a-alias", IMAGES[1]):
+            ref = f"ghcr.io/example/{name}"
+            want = [f"verify {ref}@{self.INDEX}"] + [
+                f"{kind} {ref}@{d}"
+                for d in (self.ARM, self.AMD)
+                for kind in ("verify", "verify-attestation --type spdxjson")
+            ]
+            for w in want:
+                verb, _, target = w.rpartition(" ")
+                self.assertTrue(
+                    any(
+                        c.startswith(verb) and c.endswith(target) and identity in c
+                        for c in calls
+                    ),
+                    f"missing: {w}\n" + "\n".join(calls),
+                )
+        self.assertEqual(len(calls), 3 * 5, "\n".join(calls))
+        self.assertFalse(
+            any(c.startswith("verify-attestation") and self.INDEX in c for c in calls)
+        )
+
+    def test_cosign_failure_fails(self):
+        out, rc, _ = self.run_cosign(fail_on=self.AMD)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("cosign verification failed", out)
+        self.assertNotIn("published name(s)", out)
+
+    def test_unsigned_manifest_stops_before_cosign(self):
+        m = self.dist / f"SHA256SUMS-{IMAGES[0]}"
+        m.write_text(m.read_text().replace("a" * 64, "b" * 64))
+        out, rc, calls = self.run_cosign()
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("cosign not checked", out)
+        self.assertEqual(calls, [])
+
+    def test_manifest_with_two_digests_is_refused(self):
+        m = self.dist / f"SHA256SUMS-{IMAGES[0]}"
+        m.write_text(m.read_text() + f"{self.ARM}  ghcr.io/example/other:{TAG}\n")
+        self.real.sign_manifest(m, IMAGES[0], TAG[1:])
+        out, rc, calls = self.run_cosign()
+        self.assertNotEqual(rc, 0, out)
+        # The digests check passes (the stub resolves other to its own
+        # digest), so the refusal comes from the one-index-per-manifest guard.
+        self.assertIn("verified: 3 image reference(s)", out)
+        self.assertIn("names more than one digest", out)
+        self.assertEqual(calls, [])
+
+
 COSIGN_STUB = """#!/usr/bin/env bash
 echo "$*" >> "$COSIGN_LOG"
 """

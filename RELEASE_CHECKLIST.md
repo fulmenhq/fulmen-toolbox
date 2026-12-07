@@ -56,12 +56,17 @@ This is the SOP for publishing a new `fulmen-toolbox` release (semver-driven).
 
   **npm integrity.** The npm tarball is installed only after its sha512 matches `NPM_INTEGRITY`. When `NPM_VERSION` changes, update `NPM_INTEGRITY` in both goneat Dockerfiles and the `npm` note in `manifests/tools.json` to the registry `dist.integrity` for the new version; `validate-pins` checks they agree.
 
+- [ ] **Cooling exceptions.** Every pin inside the 7-day cooling window has a row in a `docs/operations/<date>-cooling-exception.md` record, and the record is approved (`approved_by: "@<handle>"`). `make validate-exceptions` checks every record: front matter, approval and dates; each cooling record needs at least one window (a table row with Published and Until, or `published_at` for a single pin), each exactly 7 days, with `until` equal to the latest window end; malformed tables, and symlinked, nested or misnamed records, fail. `make release-tag` and `make release-tag-push` refuse while it fails. It cannot tell whether a pin is inside the window; check each new pin's upstream publish time.
+- [ ] **Residual findings.** For every open `docs/operations/*-residual-findings-exception.md`: rescan, add a recheck-log entry, take any fix that has left the cooling window, and move `recheck`. Release tagging refuses an open record whose `recheck` date has passed.
+- [ ] **Scan.** Scan every built image, on each platform, with trivy and no ignore file (`--ignorefile /dev/null`). A fixable HIGH or CRITICAL finding that no open residual-findings record lists blocks the release or needs its own record.
 - [ ] If adding a new image, confirm `manifests/tools.json` includes it (release signing/digests derive from the manifest list)
 - [ ] Run local checks: `make precommit` (manifest + workflows lint) and `make prepush` (quality + build + test)
+  - When other branches build on the same Docker host, build and test under your own registry name (`make REGISTRY=localhost/<name> build-all test-all`) so `:local` tags cannot collide, and check the tool versions inside each image.
   - **Timing note**: `make prepush` builds and smoke-tests images cold; expect **~30 minutes** on a clean cache, **~3-5 min** when layers are warm. If running under an automation harness, set the command timeout to **at least 45 min** to avoid spurious cancellation.
 - [ ] Run `make validate-licenses` (builds all images and validates license/notice paths)
   - **Timing note**: **~5-10 min cold**, **~1-2 min** if `make prepush` already populated the BuildKit cache. Same 45-min timeout guidance applies for cold runs.
 - [ ] Validate docs reflect current tooling (inventory, architecture, ADRs)
+- [ ] Run `make pr-final` on the release branch before pushing it. Run it in a regular clone; it fails inside a git worktree.
 - [ ] Review CI cosign signing runbook: `docs/operations/ci-cosign-signing.md`
 
 ## Pre-release-push sanity (mandatory immediately before `git push origin v*`)
@@ -113,6 +118,7 @@ These gates catch issues that PR status does not. Even if all pre-flight items w
   - Pushes to GHCR (`:latest`, `:v<major>`, and semver tag)
   - Resolves `DIGESTS-<image>` (index + each platform manifest), generates one SBOM per platform manifest (`sbom-<image>-<version>-<os>-<arch>.json`) and `SHA256SUMS-<image>`
   - Uploads artifacts to a **draft** GitHub Release (created once by the `draft-release` job; the workflow refuses to add assets to an already published release)
+- [ ] If a manifest job fails with an HTTP/2 `PROTOCOL_ERROR` from GHCR (the imagetools wrapper retries only 429 and 5xx), rerun the failed jobs with `gh run rerun <run-id> --failed`. The platform images are already pushed, so the index digest does not change.
 - [ ] Approve the `release-signing` environment for the cosign job:
   - GitHub → Actions → **Release (build, sbom, checksums)** → “Review deployments”
   - Approve the `release-signing` job so keyless cosign signing/attestation runs once: every published name (image + aliases) gets a signature on the index and on each platform manifest, and each platform manifest an SPDX attestation of its own SBOM; the job then verifies all of them with the release workflow identity
@@ -159,7 +165,7 @@ make release-download FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
 make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
 
 # (optional) Get image digests for signing
-# Defaults to the current image set (runner/slim + glibc). Override with FULMEN_TOOLBOX_IMAGES if needed.
+# Defaults to every image in manifests/tools.json (scripts/list-images.sh). Override with FULMEN_TOOLBOX_IMAGES if needed.
 make release-digests FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
 ```
 
@@ -211,6 +217,7 @@ Recommended verification before upload:
 - `make verify-release-digests FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG` (fails if any expected image tag is missing)
 - `make release-verify-signatures FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG` (every `SHA256SUMS-*` manifest has exactly one good PGP signature by the pinned signing subkey and a good minisign signature by the pinned minisign key; the keys are read from `keys/expected-fingerprints.txt`, `docs/security/release-signing-keys.asc` and `docs/security/release-minisign.pub` at the release tag, never from `dist/release`, and the exported key assets must match them; also run by `make release-upload`)
 - `make release-verify-digests FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG` (every image reference in the signed manifests resolves to its signed digest; `verify-release-digests` above only checks that the tags exist)
+- `make release-verify-cosign FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG` (runs `release-verify-digests`, then verifies the cosign signature on the index and on each platform manifest, and each platform's SPDX attestation, for every name the signed manifests list, against the release workflow identity at the tag; reads the SBOMs downloaded by `release-download`)
 - `make release-digests FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG` (prints the index digest and each platform manifest digest per image)
 - `make release-verify-pin` (the committed release-key pin is self-consistent; CI runs it on every change)
 
@@ -330,10 +337,11 @@ From a checkout, `make release-verify-signatures FULMEN_TOOLBOX_RELEASE_TAG=<tag
 
 ## Post-release
 
-- [ ] Verify signatures work with documented verification commands
+- [ ] The release is published (not a draft), marked latest unless it is a prerelease, and has every asset: per image `SHA256SUMS-<image>` with `.asc` and `.minisig`, `DIGESTS-<image>` and one SBOM per platform, plus the two public keys and the release notes.
+- [ ] Verify from a fresh download, not the signing directory: `make release-clean`, `make release-download`, then `make release-verify-cosign` (PGP and minisign against the pin at the tag, every image reference against its signed digest, cosign signatures and attestations for every published name).
+- [ ] Pull the published runner images by tag and run the runner tests against them (`scripts/test-runner-go.sh`, `test-runner-python.sh`, `test-runner-rust.sh` with `ghcr.io/fulmenhq/<image>:<tag>`). The Go test runs as uid 1001 as well as the image user; CI jobs often run with `--user 1001:1001`.
 - [ ] Update README badges if needed
 - [ ] Announce release in relevant channels
-- [ ] Bump `VERSION` to next `-dev` if using that convention
 - [ ] Open follow-up issue/PR for dependency/tool bumps if needed
 
 ## Notes

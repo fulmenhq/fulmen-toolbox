@@ -2,6 +2,18 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
+## Unreleased
+
+### Added
+
+- **`make validate-exceptions`** (`scripts/validate_exceptions.py`) checks every `docs/operations/*-exception.md` record: front matter with `title`, a `date` matching the file name and a non-empty `approved_by` GitHub handle. Each cooling exception needs at least one cooling window (a table row with Published and Until, or `published_at` for a single pin), each exactly 7 days, and a UTC `until` equal to the latest window end; malformed tables and repeated front matter keys fail. A missing or unreadable directory, and symlinked, nested or misnamed records, fail. Residual-findings exceptions need `status` `open` (with a `recheck` date) or `closed` (with a `closed` date). It runs in the validate workflow, which now also runs on `docs/operations` changes, and in `make quality` and `make check-quick`. `make release-tag` and `make release-tag-push` refuse while it fails, or while an open residual-findings record's `recheck` date has passed.
+- **`make release-verify-cosign`** (`release-verify.sh cosign`) runs `release-verify-digests`, then verifies the cosign signature on the index and on each platform manifest, and each platform's SPDX attestation, for every name the signed manifests list, against the release workflow identity at the tag.
+
+### Changed
+
+- `validate-apt-pins` checks the pins against the digest-pinned runtime base of each glibc runner (`NODE_IMAGE` for `goneat-tools-runner-glibc`, `DEBIAN_IMAGE` for `sbom-tools-runner-glibc`) instead of floating tags, on `linux/amd64` and `linux/arm64`, and matches each pin exactly against the version table instead of as a substring. It runs `apt-get update` once per base and platform, and runs in the validate workflow.
+- `RELEASE_CHECKLIST.md`: pre-flight items for cooling exceptions, residual-findings rechecks, an unwaived image scan, `make pr-final` and per-branch registry names; a rerun note for GHCR `PROTOCOL_ERROR`; concrete post-release verification (assets, `release-verify-cosign` from a fresh download, published runner tests as uid 1001).
+
 ## 0.5.18 - 2026-12-04
 
 ### Changed
