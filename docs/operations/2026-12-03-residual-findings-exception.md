@@ -24,15 +24,15 @@ The sbom-tools images do not ship npm.
 
 All are HIGH and were published 2026-12-01.
 
-| Finding                                                                                                                                                                                                                                                                                         | Fixed in |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| CVE-2026-140230, CVE-2026-140231, CVE-2026-140234, CVE-2026-140235, CVE-2026-140236, CVE-2026-140238, CVE-2026-140239, CVE-2026-140241, CVE-2026-140244, CVE-2026-140245, CVE-2026-140246, CVE-2026-140247, CVE-2026-140248, CVE-2026-140249, CVE-2026-140250, CVE-2026-140251, CVE-2026-140252 | 8.0.0    |
-| CVE-2026-140240                                                                                                                                                                                                                                                                                 | 8.0.2    |
-| CVE-2026-140242                                                                                                                                                                                                                                                                                 | 7.5.24   |
+| Finding                                                                                                                                                                                                                                                                                                          | Fixed in |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| CVE-2026-140229, CVE-2026-140230, CVE-2026-140231, CVE-2026-140234, CVE-2026-140235, CVE-2026-140236, CVE-2026-140238, CVE-2026-140239, CVE-2026-140241, CVE-2026-140244, CVE-2026-140245, CVE-2026-140246, CVE-2026-140247, CVE-2026-140248, CVE-2026-140249, CVE-2026-140250, CVE-2026-140251, CVE-2026-140252 | 8.0.0    |
+| CVE-2026-140240                                                                                                                                                                                                                                                                                                  | 8.0.2    |
+| CVE-2026-140242                                                                                                                                                                                                                                                                                                  | 7.5.24   |
 
 ## Why the newest npm still carries them
 
-npm 12.2.3 is the newest npm release and declares `tar` `^7.5.22`. Eighteen of the nineteen findings are fixed only in the tar 8.x line, a major version npm does not yet accept. Replacing the bundled tar inside npm's tree would ship a combination npm has not released or tested, so the images keep npm's bundled tree as released.
+npm 12.2.3 is the newest npm release and declares `tar` `^7.5.22`. Nineteen of the twenty findings are fixed only in the tar 8.x line, a major version npm does not yet accept. Replacing the bundled tar inside npm's tree would ship a combination npm has not released or tested, so the images keep npm's bundled tree as released.
 
 The findings are waived in `.trivyignore` until the recheck date so the scheduled CVE scan reports new findings rather than these.
 
@@ -46,3 +46,4 @@ Recheck at every release and no later than 2026-12-17:
 ### Recheck log
 
 - 2026-12-04 (v0.5.18): npm 12.2.3 (2026-11-18) is still the newest npm release and still depends on `tar` `^7.5.22`. No npm release bundles a fixed tar. The waiver stands until 2026-12-17.
+- 2026-12-07 (v0.5.19): npm 12.2.3 (2026-11-18) is still the newest npm release and still depends on `tar` `^7.5.22`. No npm release bundles a fixed tar. The rescan reports one more tar 7.5.22 finding from the same 2026-12-01 batch, CVE-2026-140229 (HIGH, fixed in 8.0.0); it is added to the findings table and to `.trivyignore`. No other fixable HIGH or CRITICAL findings. The waiver stands until 2026-12-17.
