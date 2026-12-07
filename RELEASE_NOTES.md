@@ -1,5 +1,24 @@
 # Release Notes
 
+## v0.5.19 (2026-12-07)
+
+**Release tooling: exception record checks, cosign release verification**
+
+Image tool pins are unchanged from v0.5.18; the images are rebuilt from the same pins. `make validate-exceptions` checks the exception records in `docs/operations` (front matter, a non-empty `approved_by`, dates, cooling windows and residual-findings status); it runs in the validate workflow and `make quality`, and `make release-tag` and `make release-tag-push` refuse while it fails or while an open residual-findings recheck date has passed. `make release-verify-cosign` verifies the cosign signatures and SPDX attestations of every published name against the release workflow identity at the tag. `validate-apt-pins` checks the glibc runner pins against their digest-pinned bases on amd64 and arm64. npm 12.2.3 is still the newest npm release and still bundles `tar` 7.5.22; the rescan adds one finding from the same batch, CVE-2026-140229 (HIGH, fixed in tar 8.0.0), to the residual-findings record and `.trivyignore`. The waiver runs until the 2026-12-17 recheck.
+
+### Changes
+
+| Area            | Change                                                   |
+| --------------- | -------------------------------------------------------- |
+| release tooling | `make validate-exceptions`, gating release tag and push  |
+| release tooling | `make release-verify-cosign`                             |
+| validate        | APT pins checked on amd64 and arm64 against pinned bases |
+| images          | no tool pin changes                                      |
+
+### Upgrade notes
+
+Consumers pinned to `:v0.5.18` can retag to `:v0.5.19` after GA; tool versions are unchanged. Full detail: `docs/releases/v0.5.19.md`.
+
 ## v0.5.18 (2026-12-04)
 
 **goneat v0.6.11, shfmt v3.15.0**

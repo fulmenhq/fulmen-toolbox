@@ -2,7 +2,7 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
-## Unreleased
+## 0.5.19 - 2026-12-07
 
 ### Added
 
@@ -12,6 +12,7 @@ Adheres to Keep a Changelog format. Versions follow semver.
 ### Changed
 
 - `validate-apt-pins` checks the pins against the digest-pinned runtime base of each glibc runner (`NODE_IMAGE` for `goneat-tools-runner-glibc`, `DEBIAN_IMAGE` for `sbom-tools-runner-glibc`) instead of floating tags, on `linux/amd64` and `linux/arm64`, and matches each pin exactly against the version table instead of as a substring. It runs `apt-get update` once per base and platform, and runs in the validate workflow.
+- Residual findings: npm 12.2.3 is still the newest npm release and still bundles `tar` 7.5.22; the waiver in `docs/operations/2026-12-03-residual-findings-exception.md` stands until the 2026-12-17 recheck. The rescan adds one finding from the same batch, CVE-2026-140229 (HIGH, fixed in tar 8.0.0), to the record and `.trivyignore`. Image tool pins are unchanged from v0.5.18.
 - `RELEASE_CHECKLIST.md`: pre-flight items for cooling exceptions, residual-findings rechecks, an unwaived image scan, `make pr-final` and per-branch registry names; a rerun note for GHCR `PROTOCOL_ERROR`; concrete post-release verification (assets, `release-verify-cosign` from a fresh download, published runner tests as uid 1001).
 
 ## 0.5.18 - 2026-12-04
