@@ -917,21 +917,14 @@ release-clean:
 release-download:
 	@scripts/release-download.sh $(FULMEN_TOOLBOX_RELEASE_TAG) $(DIST_RELEASE)
 
-## Stage release notes into dist/ for upload (FULMEN_TOOLBOX_RELEASE_TAG=vX.Y.Z)
+## Check the release notes exist (FULMEN_TOOLBOX_RELEASE_TAG=vX.Y.Z); release-upload uploads them
 release-notes:
 	@SRC="docs/releases/$(FULMEN_TOOLBOX_RELEASE_TAG).md"; \
-	DEST="$(DIST_RELEASE)/release-notes-$(FULMEN_TOOLBOX_RELEASE_TAG).md"; \
-	if [ ! -f "$$SRC" ]; then \
-	  echo "⚠️  Release notes not found: $$SRC"; \
-	  echo "   Skip ok for now; create it for next release."; \
-	  echo "   To require notes: FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED=1 make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$(FULMEN_TOOLBOX_RELEASE_TAG)"; \
-	  if [ "$$FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED" = "1" ]; then exit 1; fi; \
-	  exit 0; \
+	if [ -L docs ] || [ -L docs/releases ] || [ -L "$$SRC" ] || [ ! -f "$$SRC" ] || [ ! -s "$$SRC" ]; then \
+	  echo "❌ Release notes missing, empty, not a regular file or behind a symlink: $$SRC (release-upload refuses them)"; \
+	  exit 1; \
 	fi; \
-	mkdir -p "$(DIST_RELEASE)"; \
-	cp "$$SRC" "$$DEST"; \
-	chmod 0644 "$$DEST"; \
-	echo "✅ Staged release notes: $$DEST"
+	echo "✅ Release notes present: $$SRC (release-upload uploads them as release-notes-$(FULMEN_TOOLBOX_RELEASE_TAG).md)"
 
 ## Get image digests for manual cosign signing (FULMEN_TOOLBOX_RELEASE_TAG=vX.Y.Z)
 #

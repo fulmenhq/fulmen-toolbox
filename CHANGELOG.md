@@ -2,6 +2,12 @@
 
 Adheres to Keep a Changelog format. Versions follow semver.
 
+## Unreleased
+
+### Changed
+
+- `make release-upload` reads `docs/releases/<tag>.md`, copies it into a private temporary directory, uploads that copy as the `release-notes-<tag>.md` asset, checks the uploaded asset against it and publishes it as the release description. A missing, empty or symlinked notes file stops the upload before anything is uploaded; nothing is written to `dist/release`. `make release-notes` now only checks that the notes file exists, and `FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED` is gone. A malformed tag is refused before anything runs.
+
 ## 0.5.19 - 2026-12-07
 
 ### Added

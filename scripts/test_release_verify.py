@@ -830,7 +830,8 @@ class TestCosignRelease(unittest.TestCase):
 GH_STUB = """#!/usr/bin/env bash
 # A release held in $GH_REMOTE: download copies matching files out, upload
 # copies files in, edit records the call. A file named in $GH_TAMPER_AFTER_UPLOAD
-# is overwritten after the first upload (a race with another writer).
+# is overwritten after the first upload (a race with another writer); a file
+# named in $GH_TAMPER_AFTER_UPLOAD_OF is overwritten right after it is uploaded.
 set -euo pipefail
 echo "$*" >> "$GH_LOG"
 op=$2
@@ -863,6 +864,13 @@ upload)
 	done
 	if [ -n "${GH_TAMPER_AFTER_UPLOAD:-}" ] && [ ! -e "$GH_REMOTE/.tampered" ]; then
 		echo "tampered" > "$GH_REMOTE/$GH_TAMPER_AFTER_UPLOAD"; touch "$GH_REMOTE/.tampered"
+	fi
+	if [ -n "${GH_TAMPER_AFTER_UPLOAD_OF:-}" ]; then
+		for f in "$@"; do
+			if [ "${f##*/}" = "$GH_TAMPER_AFTER_UPLOAD_OF" ]; then
+				echo "tampered" > "$GH_REMOTE/$GH_TAMPER_AFTER_UPLOAD_OF"
+			fi
+		done
 	fi
 	;;
 edit)
@@ -916,13 +924,114 @@ class TestReleaseUpload(VerifyTestCase):
         out, rc, calls = self.upload()
         self.assertEqual(rc, 0, out)
         self.assertEqual(len(self.published(calls)), 1, calls)
+        self.assertIn(f"/notes/release-notes-{TAG}.md", self.published(calls)[0])
+        self.assertNotIn(f"docs/releases/{TAG}.md", self.published(calls)[0])
         self.assertTrue(calls[-2].startswith("release edit"), calls)
         self.assertTrue(calls[-1].startswith("release view"), calls)
 
-    def test_missing_release_notes_leaves_draft(self):
+    def test_release_notes_uploaded_as_asset_without_staging(self):
+        self.notes("# v notes\n")
+        self.assertFalse((self.dist / f"release-notes-{TAG}.md").exists())
+        out, rc, _ = self.upload()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(
+            (self.remote / f"release-notes-{TAG}.md").read_text(), "# v notes\n"
+        )
+
+    def test_missing_release_notes_nothing_uploaded(self):
         out, rc, calls = self.upload()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("left as draft", out)
+        self.assertIn("nothing uploaded", out)
+        self.assertFalse(any(c.startswith("release upload") for c in calls), calls)
+        self.assertEqual(self.published(calls), [])
+
+    def test_symlinked_release_notes_nothing_uploaded(self):
+        secret = self.root / "secret.txt"
+        secret.write_text("secret\n")
+        (self.repo / "docs" / "releases").mkdir(parents=True, exist_ok=True)
+        (self.repo / "docs" / "releases" / f"{TAG}.md").symlink_to(secret)
+        out, rc, calls = self.upload()
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("nothing uploaded", out)
+        self.assertFalse(any(c.startswith("release upload") for c in calls), calls)
+        self.assertFalse((self.remote / f"release-notes-{TAG}.md").exists())
+
+    def _assert_refused_with_symlinked(self, link_name):
+        real = self.root / "real-docs"
+        (real / "releases").mkdir(parents=True)
+        (real / "releases" / f"{TAG}.md").write_text("# notes\n")
+        docs = self.repo / "docs"
+        if link_name == "docs":
+            if docs.exists():
+                shutil.rmtree(docs)
+            docs.symlink_to(real)
+        else:
+            docs.mkdir(exist_ok=True)
+            (docs / "releases").symlink_to(real / "releases")
+        out, rc, calls = self.upload()
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("nothing uploaded", out)
+        self.assertFalse(any(c.startswith("release upload") for c in calls), calls)
+
+    def test_symlinked_docs_dir_nothing_uploaded(self):
+        self._assert_refused_with_symlinked("docs")
+
+    def test_symlinked_releases_dir_nothing_uploaded(self):
+        self._assert_refused_with_symlinked("releases")
+
+    def test_notes_symlink_in_dist_is_not_followed(self):
+        self.notes()
+        outside = self.root / "outside.txt"
+        outside.write_text("keep\n")
+        outside.chmod(0o600)
+        (self.dist / f"release-notes-{TAG}.md").symlink_to(outside)
+        out, rc, _ = self.upload()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(outside.read_text(), "keep\n")
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(
+            (self.remote / f"release-notes-{TAG}.md").read_text(), "# notes\n"
+        )
+
+    def test_bad_tag_refused(self):
+        self.notes()
+        e = clean_env()
+        e.update(GH=str(self.stub), GH_REMOTE=str(self.remote), GH_LOG=str(self.log))
+        out, rc = run(
+            [
+                "bash",
+                self.repo / "scripts" / "release-upload.sh",
+                "v1.2.3/../x",
+                self.dist,
+            ],
+            env=e,
+            check=False,
+        )
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("tag must be", out)
+        self.assertFalse(self.log.exists())
+
+    def test_empty_release_notes_nothing_uploaded(self):
+        self.notes("")
+        out, rc, calls = self.upload()
+        self.assertNotEqual(rc, 0, out)
+        self.assertFalse(any(c.startswith("release upload") for c in calls), calls)
+        self.assertEqual(self.published(calls), [])
+
+    def test_notes_changed_after_upload_leaves_draft(self):
+        self.notes()
+        out, rc, calls = self.upload(
+            GH_TAMPER_AFTER_UPLOAD_OF=f"release-notes-{TAG}.md"
+        )
+        self.assertTrue(
+            any(
+                c.startswith("release upload") and f"release-notes-{TAG}.md" in c
+                for c in calls
+            ),
+            calls,
+        )
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn(f"release-notes-{TAG}.md on release {TAG} differs", out)
         self.assertEqual(self.published(calls), [])
 
     def test_publish_that_does_not_take_effect_fails(self):

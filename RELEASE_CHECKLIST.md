@@ -160,9 +160,8 @@ make release-clean
 # Download release artifacts
 make release-download FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
 
-# OPTIONAL: stage release notes from docs/releases/
-# (warns if missing; can enforce with FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED=1)
-make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
+# Release notes: no step needed; make release-upload stages
+# docs/releases/<tag>.md itself and refuses without it.
 
 # (optional) Get image digests for signing
 # Defaults to every image in manifests/tools.json (scripts/list-images.sh). Override with FULMEN_TOOLBOX_IMAGES if needed.
@@ -223,18 +222,9 @@ Recommended verification before upload:
 
 `FULMEN_TOOLBOX_RELEASE_PIN_REF` reads the pin from another ref (for example a tag that predates the pin). `FULMEN_TOOLBOX_RELEASE_TRUST=env` with `FULMEN_TOOLBOX_TRUST_PGP_KEYS` and `FULMEN_TOOLBOX_TRUST_MINISIGN_PUB` (both outside `dist/release`) replaces the pin for key-rotation testing.
 
-#### Step 3.1: Stage release notes (optional)
+#### Step 3.1: Release notes
 
-```bash
-# Copies docs/releases/$FULMEN_TOOLBOX_RELEASE_TAG.md into dist/release/ as:
-#   dist/release/release-notes-$FULMEN_TOOLBOX_RELEASE_TAG.md
-#
-# Note: release-upload will upload it if present.
-make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
-
-# To enforce (fail if missing):
-# FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED=1 make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
-```
+`make release-upload` copies `docs/releases/$FULMEN_TOOLBOX_RELEASE_TAG.md` into a private temporary directory (removed when it exits), uploads that copy as `release-notes-$FULMEN_TOOLBOX_RELEASE_TAG.md`, checks the uploaded asset against it and uses the same copy as the release description. Nothing is written to `dist/release`. Without the file, with an empty one, or with a symlink in its path, nothing is uploaded and the release stays a draft. `make release-notes` only checks that the file exists.
 
 #### Step 3.2: Export public keys (recommended)
 
@@ -254,9 +244,10 @@ make release-export-keys
 #### Step 3.3: Upload signatures + keys, then publish
 
 ```bash
-# Uploads signatures and keys to the draft GitHub Release
+# Uploads signatures, keys and the release notes to the draft GitHub Release
 # (automatically exports public keys, verifies the GPG key is safe, and
-# verifies every manifest against the release-key pin), then publishes the
+# verifies every manifest and the notes asset against what was uploaded and
+# the manifests against the release-key pin), then publishes the
 # release with docs/releases/<tag>.md as its notes and marks it latest
 # (prereleases are not marked latest)
 make release-upload FULMEN_TOOLBOX_RELEASE_TAG=$FULMEN_TOOLBOX_RELEASE_TAG
