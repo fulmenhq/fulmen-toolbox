@@ -6,7 +6,8 @@
 # Checks that the manifests on the draft GitHub Release are the signed local
 # copies, uploads signatures (.asc, .minisig) and public keys, downloads the
 # release again and verifies it against the pin, and only then publishes it
-# with docs/releases/<tag>.md as its notes. The
+# with docs/releases/<tag>.md as its notes, which is also uploaded as the
+# release-notes-<tag>.md asset. The
 # release workflow creates the release as a draft; it becomes public only
 # here, after make release-upload has verified the signatures.
 # Run after manual signing is complete.
@@ -15,6 +16,10 @@ set -euo pipefail
 
 TAG=${1:?"Usage: release-upload.sh <tag> [dir]"}
 DIR=${2:-dist/release}
+if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+	echo "❌ tag must be v<semver>: $TAG" >&2
+	exit 1
+fi
 
 # GH: the gh command (tests substitute a stub).
 GH=${GH:-gh}
@@ -35,8 +40,6 @@ shopt -s nullglob
 GPG_SIGS=("$DIR"/SHA256SUMS-*.asc)
 MINISIG_SIGS=("$DIR"/SHA256SUMS-*.minisig)
 PUBKEYS=("$DIR"/*-signing-key.asc "$DIR"/*-signing.pub)
-RELEASE_NOTES=()
-[ -f "$DIR/release-notes-$TAG.md" ] && RELEASE_NOTES=("$DIR/release-notes-$TAG.md")
 shopt -u nullglob
 
 # Validate that actual signatures exist (not just public keys)
@@ -90,6 +93,22 @@ for m in "${MANIFESTS[@]}"; do
 		}
 done
 
+# The release notes: docs/releases/<tag>.md is both the release description
+# and the release-notes-<tag>.md asset. It must be a regular, non-empty file
+# (not a symlink) in a real docs/releases directory; without it nothing is
+# uploaded. One private copy is uploaded, compared after upload and used as
+# the description, so a later change to the source cannot reach the release.
+NOTES_FILE="$ROOT/docs/releases/$TAG.md"
+if [ -L "$ROOT/docs" ] || [ -L "$ROOT/docs/releases" ] || [ -L "$NOTES_FILE" ] ||
+	[ ! -f "$NOTES_FILE" ] || [ ! -s "$NOTES_FILE" ]; then
+	echo "❌ $NOTES_FILE is missing, empty, not a regular file or behind a symlink; nothing uploaded, release $TAG left as draft" >&2
+	exit 1
+fi
+mkdir -m 0700 "$REMOTE/notes"
+NOTES_ASSET="$REMOTE/notes/release-notes-$TAG.md"
+cp "$NOTES_FILE" "$NOTES_ASSET"
+chmod 0644 "$NOTES_ASSET"
+
 echo "📤 Uploading signatures for ${TAG}..."
 echo "   Files: ${SIGNATURES[*]}"
 "$GH" release upload "$TAG" "${SIGNATURES[@]}" --clobber
@@ -104,33 +123,19 @@ else
 	echo "⚠️  No public key files found (skipping)"
 fi
 
-# Optional: release notes as an uploaded asset
-NOTES_REQUIRED=${FULMEN_TOOLBOX_RELEASE_NOTES_REQUIRED:-0}
-if [ ${#RELEASE_NOTES[@]} -gt 0 ]; then
-	echo ""
-	echo "📤 Uploading release notes asset..."
-	echo "   Files: ${RELEASE_NOTES[*]}"
-	"$GH" release upload "$TAG" "${RELEASE_NOTES[@]}" --clobber
-else
-	if [ "$NOTES_REQUIRED" = "1" ]; then
-		echo "" >&2
-		echo "❌ Release notes required but not found" >&2
-		echo "   Expected: $DIR/release-notes-$TAG.md" >&2
-		echo "   Create: docs/releases/$TAG.md" >&2
-		echo "   Stage: make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$TAG" >&2
-		exit 1
-	fi
-	echo ""
-	echo "⚠️  No release notes asset found (skip)"
-	echo "   To stage: make release-notes FULMEN_TOOLBOX_RELEASE_TAG=$TAG"
-fi
+echo ""
+echo "📤 Uploading release notes asset..."
+echo "   Files: ${NOTES_ASSET}"
+"$GH" release upload "$TAG" "$NOTES_ASSET" --clobber
 
 # Re-download what is now on the release and verify it against the pin
-# before publishing: the manifests, their signatures and the key assets.
+# before publishing: the manifests, their signatures, the key assets and the
+# release notes.
 echo ""
 echo "🔎 Verifying the uploaded release against the pin before publishing..."
 "$GH" release download "$TAG" --dir "$REMOTE/after" \
-	--pattern 'SHA256SUMS-*' --pattern '*-signing-key.asc' --pattern '*-signing.pub' ||
+	--pattern 'SHA256SUMS-*' --pattern '*-signing-key.asc' --pattern '*-signing.pub' \
+	--pattern "release-notes-$TAG.md" ||
 	{
 		echo "❌ cannot download release $TAG for verification; left as draft" >&2
 		exit 1
@@ -145,6 +150,11 @@ for m in "${MANIFESTS[@]}"; do
 			}
 	done
 done
+cmp -s "$NOTES_ASSET" "$REMOTE/after/release-notes-$TAG.md" ||
+	{
+		echo "❌ release-notes-$TAG.md on release $TAG differs from the uploaded copy; left as draft" >&2
+		exit 1
+	}
 FULMEN_TOOLBOX_RELEASE_TRUST=pin bash "$ROOT/scripts/release-verify.sh" signatures "$TAG" "$REMOTE/after" ||
 	{
 		echo "❌ release $TAG does not verify against the pin; left as draft" >&2
@@ -152,12 +162,7 @@ FULMEN_TOOLBOX_RELEASE_TRUST=pin bash "$ROOT/scripts/release-verify.sh" signatur
 	}
 
 # Publish: notes from docs/releases/<tag>.md as the release description.
-NOTES_FILE="$ROOT/docs/releases/$TAG.md"
-[ -s "$NOTES_FILE" ] || {
-	echo "❌ $NOTES_FILE is missing or empty; release $TAG left as draft" >&2
-	exit 1
-}
-publish=(--draft=false --notes-file "$NOTES_FILE")
+publish=(--draft=false --notes-file "$NOTES_ASSET")
 case "$TAG" in
 *-*) publish+=(--prerelease --latest=false) ;;
 *) publish+=(--latest) ;;
