@@ -18,8 +18,8 @@
 # golangci-lint and must carry GO_SEED_VERSION: golangci-lint refuses to analyse
 # a module whose Go version is newer than the Go it was built with, so it is
 # built with the newest toolchain the runner ships.
-ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb
-ARG GO_LINT_IMAGE=golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+ARG GO_IMAGE=golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd
+ARG GO_LINT_IMAGE=golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1
 ARG NODE_IMAGE=node:22.23.4-alpine@sha256:ce8d97f7cfc7c5386421eb932df20a29df99b1a7f469f6157d5c9956702ffadc
 ARG YAMLFMT_VERSION=v0.21.0
 ARG SHFMT_VERSION=v3.15.0
@@ -52,7 +52,7 @@ ARG RIPGREP_VERSION=15.1.0-r0
 ARG TAPLO_VERSION=0.10.0-r0
 
 # DX tools (Go)
-ARG GONEAT_VERSION=v0.6.11
+ARG GONEAT_VERSION=v0.6.12
 ARG SFETCH_VERSION=v0.4.15
 ARG SHELLSENTRY_VERSION=v0.1.7
 ARG GOLANGCI_LINT_VERSION=v2.14.0
@@ -66,13 +66,13 @@ ARG CURL_VERSION=8.23.0-r0
 ARG MINISIGN_VERSION=0.12-r2
 
 # Toolchain pins (runner-only)
-ARG GO_VERSION=1.26.11
-ARG GO_SHA256_AMD64=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
-ARG GO_SHA256_ARM64=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e
+ARG GO_VERSION=1.26.12
+ARG GO_SHA256_AMD64=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+ARG GO_SHA256_ARM64=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba991428
 # golang.org/toolchain module h1 hashes, as recorded in the Go checksum database.
-ARG GO_SEED_VERSION=1.27.4
-ARG GO_SEED_H1_AMD64=h1:8Tl0rBb7KdISSdPkZBjlpZxsUBb+004GI/SM2XbmSqI=
-ARG GO_SEED_H1_ARM64=h1:vCmfNA8b+T0RfElhx3mNdgu1UrIuyzZCgTrRiUWLnOI=
+ARG GO_SEED_VERSION=1.27.5
+ARG GO_SEED_H1_AMD64=h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=
+ARG GO_SEED_H1_ARM64=h1:xqtd9UKflCdYzddKKf91/hK230lMTqlPHPimV/aLMlw=
 ARG RUST_VERSION=1.94.1
 ARG RUSTUP_VERSION=1.28.2
 ARG RUST_TARGETS="x86_64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-gnu aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu"

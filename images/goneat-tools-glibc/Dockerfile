@@ -18,8 +18,8 @@
 # golangci-lint and must carry GO_SEED_VERSION: golangci-lint refuses to analyse
 # a module whose Go version is newer than the Go it was built with, so it is
 # built with the newest toolchain the runner ships.
-ARG GO_IMAGE=golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0
-ARG GO_LINT_IMAGE=golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34
+ARG GO_IMAGE=golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
+ARG GO_LINT_IMAGE=golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f
 ARG NODE_IMAGE=node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d
 ARG DEBIAN_IMAGE=debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818
 ARG YAMLFMT_VERSION=v0.21.0
@@ -44,7 +44,7 @@ ARG RIPGREP_VERSION=15.1.0
 ARG TAPLO_VERSION=0.10.0
 
 # DX tools (Go)
-ARG GONEAT_VERSION=v0.6.11
+ARG GONEAT_VERSION=v0.6.12
 ARG SFETCH_VERSION=v0.4.15
 ARG SHELLSENTRY_VERSION=v0.1.7
 ARG GOLANGCI_LINT_VERSION=v2.14.0
@@ -53,13 +53,13 @@ ARG GOLANGCI_LINT_VERSION=v2.14.0
 ARG MINISIGN_VERSION=0.12
 
 # Toolchain pins (runner-only)
-ARG GO_VERSION=1.26.11
-ARG GO_SHA256_AMD64=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
-ARG GO_SHA256_ARM64=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e
+ARG GO_VERSION=1.26.12
+ARG GO_SHA256_AMD64=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+ARG GO_SHA256_ARM64=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba991428
 # golang.org/toolchain module h1 hashes, as recorded in the Go checksum database.
-ARG GO_SEED_VERSION=1.27.4
-ARG GO_SEED_H1_AMD64=h1:8Tl0rBb7KdISSdPkZBjlpZxsUBb+004GI/SM2XbmSqI=
-ARG GO_SEED_H1_ARM64=h1:vCmfNA8b+T0RfElhx3mNdgu1UrIuyzZCgTrRiUWLnOI=
+ARG GO_SEED_VERSION=1.27.5
+ARG GO_SEED_H1_AMD64=h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=
+ARG GO_SEED_H1_ARM64=h1:xqtd9UKflCdYzddKKf91/hK230lMTqlPHPimV/aLMlw=
 ARG RUST_VERSION=1.94.1
 ARG RUSTUP_VERSION=1.28.2
 ARG RUST_TARGETS="x86_64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-gnu aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu"
@@ -626,6 +626,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpam-runtime=1.5.2-6+deb12u3 \
     libzstd1=1.5.4+dfsg2-5+deb12u1 \
     zlib1g=1:1.2.13.dfsg-1+deb12u1 \
+    bsdutils=1:2.38.1-5+deb12u4 \
+    libblkid1=2.38.1-5+deb12u4 \
+    libmount1=2.38.1-5+deb12u4 \
+    libsmartcols1=2.38.1-5+deb12u4 \
+    libuuid1=2.38.1-5+deb12u4 \
+    mount=2.38.1-5+deb12u4 \
+    util-linux=2.38.1-5+deb12u4 \
+    util-linux-extra=2.38.1-5+deb12u4 \
     gpg=2.2.40-1.1+deb12u2 \
     gpg-agent=2.2.40-1.1+deb12u2 \
     bash \
