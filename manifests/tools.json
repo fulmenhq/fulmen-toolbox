@@ -445,6 +445,86 @@
       "notes": "Security pin (CVE-2026-124851, HIGH): the bookworm base images ship 1.5.4+dfsg2-5; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
     },
     {
+      "name": "bsdutils",
+      "version": "1:2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH): bookworm-security util-linux rebuild (epoch 1). Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "libblkid1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libmount1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libsmartcols1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libuuid1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "mount",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "util-linux",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "util-linux-extra",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
       "name": "zlib1g",
       "version": "1:1.2.13.dfsg-1+deb12u1",
       "source": "apt",
@@ -880,7 +960,7 @@
         "sbom-tools-runner-musl",
         "sbom-tools-runner-glibc"
       ],
-      "notes": "SBOM/vuln scanner from Aqua Security (GitHub release binary). Also provides Dockerfile config scanning. SHA256-verified in the Dockerfiles: Linux-64bit bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf, Linux-ARM64 ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3.",
+      "notes": "SBOM/vuln scanner from Aqua Security (GitHub release binary). Also provides Dockerfile config scanning. SHA256-verified in the Dockerfiles: Linux-64bit c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6, Linux-ARM64 fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595.",
       "license_spdx": "Apache-2.0",
       "license_source": "upstream-url",
       "license_path": "/licenses/github/aquasecurity/trivy/LICENSE",

@@ -373,6 +373,9 @@ test-goneat-tools-runner-glibc:
 		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
 		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
 		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
+		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
+		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
+		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -627,6 +630,9 @@ test-sbom-tools-runner-glibc:
 		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
 		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
 		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
+		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
+		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
+		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		syft version | grep -qE '^Version: +1\.57\.2$$' && \
 		grype version | grep -qE '^Version: +0\.122\.1$$' && \
 		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
