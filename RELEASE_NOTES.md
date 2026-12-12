@@ -1,5 +1,25 @@
 # Release Notes
 
+## v0.5.20 (2026-12-11)
+
+**goneat v0.6.12, Go 1.26.12 / 1.27.5, Trivy v0.77.0, Debian util-linux fix**
+
+Updates `goneat` to v0.6.12, Go to 1.26.12 (with pre-loaded 1.27.5 seed toolchain and `golangci-lint` built on 1.27.5), `trivy` to v0.77.0 (cooled), and security-pins Debian bookworm `util-linux` packages to `2.38.1-5+deb12u4` (`CVE-2026-53613`) across both glibc runners. `syft` (v1.57.2), `grype` (v0.122.1), and `shfmt` (v3.15.0) remain at their latest cooled versions. Cooling exceptions for `goneat` v0.6.12 and Go 1.26.12 / 1.27.5 are recorded in `docs/operations/2026-12-11-cooling-exception.md`, the last ending `2026-12-18T17:46:51Z`.
+
+### Changes
+
+| Area                     | Change                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| slim + both full runners | `goneat` `v0.6.11` → `v0.6.12`                            |
+| all Go builders/runners  | Go `1.26.11` → `1.26.12`, seed Go `1.27.4` → `1.27.5`     |
+| sbom-tools images        | `trivy` `v0.76.2` → `v0.77.0`                             |
+| both glibc runners       | Debian `util-linux` `2.38.1-5+deb12u4` (`CVE-2026-53613`) |
+| release tooling          | `make release-upload` uploads and verifies release notes  |
+
+### Upgrade notes
+
+Consumers pinned to `:v0.5.19` can move to `:v0.5.20` after GA. Full detail: `docs/releases/v0.5.20.md`.
+
 ## v0.5.19 (2026-12-07)
 
 **Release tooling: exception record checks, cosign release verification**

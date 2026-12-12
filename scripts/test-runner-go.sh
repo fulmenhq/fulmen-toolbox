@@ -6,8 +6,8 @@
 set -euo pipefail
 
 TAG="${1:?usage: test-runner-go.sh <image-tag>}"
-DEFAULT_GO="1.26.11"
-SEED_GO="1.27.4"
+DEFAULT_GO="1.26.12"
+SEED_GO="1.27.5"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FIXTURES="$ROOT/tests/fixtures/go"
 

@@ -101,10 +101,10 @@ for image_filter in goneat-tools-runner-glibc sbom-tools-runner-glibc; do
 			for p in $PKGS; do
 				apt-cache policy "$p" | awk -v p="$p" "$POLICY_AWK" || exit 4
 			done' 2>/dev/null) || {
-			echo "    ❌ apt-get update or apt-cache failed in $debian_img ($platform)"
-			fail=1
-			continue
-		}
+				echo "    ❌ apt-get update or apt-cache failed in $debian_img ($platform)"
+				fail=1
+				continue
+			}
 
 		for pkg_spec in $packages; do
 			pkg_name="${pkg_spec%%=*}"

@@ -92,7 +92,7 @@ YAMLLINT ?= yamllint
 
 # Bootstrap tooling (sfetch -> goneat trust chain)
 # Note: GONEAT_VERSION is a minimum version; if goneat is already installed, it is used as-is.
-GONEAT_VERSION ?= v0.6.11
+GONEAT_VERSION ?= v0.6.12
 BINDIR ?= $(HOME)/.local/bin
 SFETCH_BIN = $(shell command -v sfetch 2>/dev/null || echo "")
 GONEAT_BIN = $(shell command -v goneat 2>/dev/null || echo "")
@@ -266,7 +266,7 @@ test-goneat-tools-runner:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.11' && \
+		goneat version | grep -q 'goneat v0.6.12' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
@@ -281,7 +281,7 @@ test-goneat-tools-runner:
 		cargo-zigbuild --version >/dev/null 2>&1 && \
 		([ \$$(uname -m) = 'aarch64' ] || cargo nextest --version >/dev/null 2>&1) && \
 		cbindgen --version >/dev/null 2>&1 && \
-		go version | grep -qE '^go version go1\.26\.11 linux/(amd64|arm64)$$' && \
+		go version | grep -qE '^go version go1\.26\.12 linux/(amd64|arm64)$$' && \
 		zig version >/dev/null 2>&1 && \
 		python3 --version >/dev/null 2>&1 && \
 		uv --version | grep -q '^uv 0\.13\.4 ' && \
@@ -336,7 +336,7 @@ test-goneat-tools-slim:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.11' && \
+		goneat version | grep -q 'goneat v0.6.12' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		! command -v shellsentry >/dev/null 2>&1 && \
@@ -373,6 +373,9 @@ test-goneat-tools-runner-glibc:
 		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
 		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
 		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
+		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
+		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
+		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -385,7 +388,7 @@ test-goneat-tools-runner-glibc:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.11' && \
+		goneat version | grep -q 'goneat v0.6.12' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
@@ -400,7 +403,7 @@ test-goneat-tools-runner-glibc:
 		cargo-zigbuild --version >/dev/null 2>&1 && \
 		cargo nextest --version >/dev/null 2>&1 && \
 		cbindgen --version >/dev/null 2>&1 && \
-		go version | grep -qE '^go version go1\.26\.11 linux/(amd64|arm64)$$' && \
+		go version | grep -qE '^go version go1\.26\.12 linux/(amd64|arm64)$$' && \
 		zig version >/dev/null 2>&1 && \
 		python3 --version >/dev/null 2>&1 && \
 		uv --version | grep -q '^uv 0\.13\.4 ' && \
@@ -563,7 +566,7 @@ test-sbom-tools-runner:
 		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
 		syft version | grep -qE '^Version: +1\.57\.2$$' && \
 		grype version | grep -qE '^Version: +0\.122\.1$$' && \
-		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
+		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \
 		jq --version && \
@@ -594,7 +597,7 @@ test-sbom-tools-slim:
 		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
 		syft version | grep -qE '^Version: +1\.57\.2$$' && \
 		grype version | grep -qE '^Version: +0\.122\.1$$' && \
-		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
+		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		! command -v shellsentry >/dev/null 2>&1 && \
 		! command -v yamllint >/dev/null 2>&1 && \
 		jq --version && \
@@ -627,9 +630,12 @@ test-sbom-tools-runner-glibc:
 		dpkg -s libpam-modules | grep -qx 'Version: 1.5.2-6+deb12u3' && \
 		dpkg -s libzstd1 | grep -qx 'Version: 1.5.4+dfsg2-5+deb12u1' && \
 		dpkg -s zlib1g | grep -qx 'Version: 1:1.2.13.dfsg-1+deb12u1' && \
+		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
+		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
+		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		syft version | grep -qE '^Version: +1\.57\.2$$' && \
 		grype version | grep -qE '^Version: +0\.122\.1$$' && \
-		trivy version | grep -qE '^Version: +0\.76\.2$$' && \
+		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \
 		jq --version | grep -qx 'jq-1.8.2' && \

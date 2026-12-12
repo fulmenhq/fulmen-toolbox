@@ -353,7 +353,7 @@ for fam in "goneat-tools:$goneat_df" "sbom-tools:$sbom_df"; do
 done
 
 # Debian bookworm-security pins (glibc runners), inline in the apt install line.
-for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g; do
+for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra; do
 	apt_pkg_ver=$(get_version "$apt_pkg" "goneat-tools-runner-glibc")
 	if [ -z "${apt_pkg_ver:-}" ]; then
 		echo "❌ Missing manifest entry for ${apt_pkg}"
@@ -363,6 +363,18 @@ for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd
 	for df in "$goneat_glibc_df" "$sbom_glibc_df"; do
 		check_pin "$df" "${apt_pkg} security pin" "${apt_pkg}=${apt_pkg_ver}" || fail=1
 	done
+done
+
+# trivy release-binary checksums (sbom-tools images) — recorded in the manifest notes.
+trivy_sha_amd64=$(get_note_match "trivy" "sbom-tools-runner-musl" "Linux-64bit [0-9a-f]{64}")
+trivy_sha_arm64=$(get_note_match "trivy" "sbom-tools-runner-musl" "Linux-ARM64 [0-9a-f]{64}")
+if [ -z "${trivy_sha_amd64}" ] || [ -z "${trivy_sha_arm64}" ]; then
+	echo "❌ Missing trivy sha256 in manifest notes"
+	fail=1
+fi
+for df in "$sbom_df" "$sbom_glibc_df"; do
+	check_pin "$df" "trivy sha256 amd64" "ARG TRIVY_SHA256_AMD64=${trivy_sha_amd64#Linux-64bit }" || fail=1
+	check_pin "$df" "trivy sha256 arm64" "ARG TRIVY_SHA256_ARM64=${trivy_sha_arm64#Linux-ARM64 }" || fail=1
 done
 
 # yq release-binary checksums (glibc runners) — recorded in the manifest notes.

@@ -445,6 +445,86 @@
       "notes": "Security pin (CVE-2026-124851, HIGH): the bookworm base images ship 1.5.4+dfsg2-5; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
     },
     {
+      "name": "bsdutils",
+      "version": "1:2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH): bookworm-security util-linux rebuild (epoch 1). Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "libblkid1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libmount1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libsmartcols1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "libuuid1",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "mount",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "util-linux",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
+      "name": "util-linux-extra",
+      "version": "2.38.1-5+deb12u4",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-53613, HIGH), see bsdutils row."
+    },
+    {
       "name": "zlib1g",
       "version": "1:1.2.13.dfsg-1+deb12u1",
       "source": "apt",
@@ -456,42 +536,42 @@
     },
     {
       "name": "golang-builder",
-      "version": "golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb",
+      "version": "golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd",
       "source": "other",
       "images": [
         "goneat-tools-slim-musl",
         "goneat-tools-runner-musl",
         "sbom-tools-runner-musl"
       ],
-      "notes": "Pinned builder image digest for Go tools (yamlfmt, shfmt, checkmake, actionlint, goneat, sfetch) and for shellsentry. Patch-pinned tag: GO_IMAGE carries the same patch version as the default runner toolchain GO_VERSION (1.26.11). sbom-tools-runner-musl uses the same digest to build shellsentry."
+      "notes": "Pinned builder image digest for Go tools (yamlfmt, shfmt, checkmake, actionlint, goneat, sfetch) and for shellsentry. Patch-pinned tag: GO_IMAGE carries the same patch version as the default runner toolchain GO_VERSION (1.26.12). sbom-tools-runner-musl uses the same digest to build shellsentry."
     },
     {
       "name": "golang-builder-glibc",
-      "version": "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+      "version": "golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff",
       "source": "other",
       "images": [
         "goneat-tools-runner-glibc",
         "sbom-tools-runner-glibc"
       ],
-      "notes": "Pinned builder image tag for Go tools in the glibc runner and for shellsentry in sbom-tools-runner-glibc. Patch-pinned tag; index digest for golang:1.26.11-bookworm. Carries the same patch version as the default runner toolchain GO_VERSION."
+      "notes": "Pinned builder image tag for Go tools in the glibc runner and for shellsentry in sbom-tools-runner-glibc. Patch-pinned tag; index digest for golang:1.26.12-bookworm. Carries the same patch version as the default runner toolchain GO_VERSION."
     },
     {
       "name": "golang-lint-builder",
-      "version": "golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280",
+      "version": "golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1",
       "source": "other",
       "images": [
         "goneat-tools-runner-musl"
       ],
-      "notes": "Pinned builder image digest for golangci-lint (GO_LINT_IMAGE). Patch-pinned tag: carries the same patch version as go-seed-toolchain (1.27.4)."
+      "notes": "Pinned builder image digest for golangci-lint (GO_LINT_IMAGE). Patch-pinned tag: carries the same patch version as go-seed-toolchain (1.27.5)."
     },
     {
       "name": "golang-lint-builder-glibc",
-      "version": "golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34",
+      "version": "golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
       "source": "other",
       "images": [
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Pinned builder image tag for golangci-lint in the glibc runner (GO_LINT_IMAGE). Patch-pinned tag; index digest for golang:1.27.4-bookworm. Carries the same patch version as go-seed-toolchain."
+      "notes": "Pinned builder image tag for golangci-lint in the glibc runner (GO_LINT_IMAGE). Patch-pinned tag; index digest for golang:1.27.5-bookworm. Carries the same patch version as go-seed-toolchain."
     },
     {
       "name": "shfmt",
@@ -537,7 +617,7 @@
     },
     {
       "name": "goneat",
-      "version": "v0.6.11",
+      "version": "v0.6.12",
       "source": "go",
       "images": [
         "goneat-tools-slim-musl",
@@ -567,7 +647,7 @@
     },
     {
       "name": "go",
-      "version": "1.26.11",
+      "version": "1.26.12",
       "source": "binary",
       "images": [
         "goneat-tools-runner-musl",
@@ -813,13 +893,13 @@
     },
     {
       "name": "go-seed-toolchain",
-      "version": "1.27.4",
+      "version": "1.27.5",
       "source": "go",
       "images": [
         "goneat-tools-runner-musl",
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Second Go toolchain, pre-loaded as the golang.org/toolchain module in the runner module cache (/opt/gopath/pkg/mod) with the cached Go checksum database lookups. Selected offline by a go.mod go/toolchain line or GOTOOLCHAIN=go1.27.4. Module h1 hashes (Go checksum database): linux-amd64 h1:8Tl0rBb7KdISSdPkZBjlpZxsUBb+004GI/SM2XbmSqI= linux-arm64 h1:vCmfNA8b+T0RfElhx3mNdgu1UrIuyzZCgTrRiUWLnOI=",
+      "notes": "Second Go toolchain, pre-loaded as the golang.org/toolchain module in the runner module cache (/opt/gopath/pkg/mod) with the cached Go checksum database lookups. Selected offline by a go.mod go/toolchain line or GOTOOLCHAIN=go1.27.5. Module h1 hashes (Go checksum database): linux-amd64 h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms= linux-arm64 h1:xqtd9UKflCdYzddKKf91/hK230lMTqlPHPimV/aLMlw=",
       "license_spdx": "BSD-3-Clause",
       "license_source": "manual",
       "license_path": "/licenses/go/LICENSE"
@@ -832,7 +912,7 @@
         "goneat-tools-runner-musl",
         "goneat-tools-runner-glibc"
       ],
-      "notes": "Go linter aggregator. Built with the newest Go the runner ships (go-seed-toolchain, currently 1.27.4, via golang-lint-builder) so it can analyse modules targeting either runner toolchain without 'language version too low'. Runner is copyleft-by-design; bundled GPL-3.0 binary aligns with that posture.",
+      "notes": "Go linter aggregator. Built with the newest Go the runner ships (go-seed-toolchain, currently 1.27.5, via golang-lint-builder) so it can analyse modules targeting either runner toolchain without 'language version too low'. Runner is copyleft-by-design; bundled GPL-3.0 binary aligns with that posture.",
       "license_spdx": "GPL-3.0-only",
       "license_source": "gomodcache",
       "license_path": "/licenses/github/golangci/golangci-lint/LICENSE"
@@ -873,14 +953,14 @@
     },
     {
       "name": "trivy",
-      "version": "v0.76.2",
+      "version": "v0.77.0",
       "source": "binary",
       "images": [
         "sbom-tools-slim-musl",
         "sbom-tools-runner-musl",
         "sbom-tools-runner-glibc"
       ],
-      "notes": "SBOM/vuln scanner from Aqua Security (GitHub release binary). Also provides Dockerfile config scanning. SHA256-verified in the Dockerfiles: Linux-64bit bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf, Linux-ARM64 ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3.",
+      "notes": "SBOM/vuln scanner from Aqua Security (GitHub release binary). Also provides Dockerfile config scanning. SHA256-verified in the Dockerfiles: Linux-64bit c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6, Linux-ARM64 fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595.",
       "license_spdx": "Apache-2.0",
       "license_source": "upstream-url",
       "license_path": "/licenses/github/aquasecurity/trivy/LICENSE",
