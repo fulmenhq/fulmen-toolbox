@@ -71,7 +71,7 @@ else
 	GPG_OUTPUT=$(gpg --homedir "$GPG_TMPDIR" --show-keys "$KEY_FILE" 2>&1 || true)
 
 	# Check for secret key indicators
-	if echo "$GPG_OUTPUT" | grep -q "^sec "; then
+	if grep -q "^sec " <<<"$GPG_OUTPUT"; then
 		echo ""
 		echo "❌❌❌ FATAL: SECRET KEY DETECTED BY GPG! ❌❌❌"
 		echo ""
@@ -83,7 +83,7 @@ else
 	fi
 
 	# Verify public key is present
-	if ! echo "$GPG_OUTPUT" | grep -q "^pub "; then
+	if ! grep -q "^pub " <<<"$GPG_OUTPUT"; then
 		echo ""
 		echo "❌ FATAL: GPG did not identify any public keys in file!"
 		echo ""

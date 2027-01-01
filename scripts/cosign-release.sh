@@ -57,7 +57,7 @@ INDEX=$(awk '$1 == "index" { print $2 }' "${DIGESTS}")
 	die "${DIGESTS} must hold exactly one index digest"
 CHILDREN=$(awk '$1 == "child" { print $2 " " $3 }' "${DIGESTS}")
 [ -n "${CHILDREN}" ] || die "${DIGESTS} names no platform manifest"
-if awk '$1 != "index" && $1 != "child"' "${DIGESTS}" | grep -q .; then
+if grep -q . < <(awk '$1 != "index" && $1 != "child"' "${DIGESTS}"); then
 	die "${DIGESTS} has an unknown entry"
 fi
 

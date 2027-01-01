@@ -112,13 +112,13 @@
     },
     {
       "name": "yq-go",
-      "version": "v4.54.3",
+      "version": "v4.55.1",
       "source": "binary",
       "images": [
         "goneat-tools-runner-glibc",
         "sbom-tools-runner-glibc"
       ],
-      "notes": "GitHub release binary for glibc runners, checksum-verified in the Dockerfile fetch stage (YQ_SHA256_AMD64 / YQ_SHA256_ARM64). Upstream sha256: amd64 129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973, arm64 89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67."
+      "notes": "GitHub release binary for glibc runners, checksum-verified in the Dockerfile fetch stage (YQ_SHA256_AMD64 / YQ_SHA256_ARM64). Upstream sha256: amd64 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9, arm64 69d0349df0e6b6bcedc7261d4672c09169505fbbbce277e4a20dcec8ee7580e9."
     },
     {
       "name": "ripgrep",
@@ -179,17 +179,17 @@
     },
     {
       "name": "musl",
-      "version": "1.2.6-r3",
+      "version": "1.2.6-r5",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
         "goneat-tools-runner-musl"
       ],
-      "notes": "Security pin (CVE-2026-107891, HIGH): the pinned node:22-alpine digest ships 1.2.6-r2 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.2.6-r3 from the Alpine 3.24 repos."
+      "notes": "Security pin (CVE-2026-107891, HIGH): the pinned node:22-alpine digest ships 1.2.6-r2 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.2.6-r5 from the Alpine 3.24 repos."
     },
     {
       "name": "musl-utils",
-      "version": "1.2.6-r3",
+      "version": "1.2.6-r5",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
@@ -209,13 +209,22 @@
     },
     {
       "name": "busybox",
-      "version": "1.37.0-r32",
+      "version": "1.37.0-r35",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
         "goneat-tools-runner-musl"
       ],
-      "notes": "Security pin (CVE-2026-140044): the pinned node:22-alpine digest ships 1.37.0-r31 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.37.0-r32 from the Alpine 3.24 repos."
+      "notes": "Security pin (CVE-2026-140044): the pinned node:22-alpine digest ships 1.37.0-r31 and apk add does not upgrade satisfied dependencies, so an explicit pin pulls 1.37.0-r35 from the Alpine 3.24 repos."
+    },
+    {
+      "name": "sqlite-libs",
+      "version": "3.54.1-r2",
+      "source": "apk",
+      "images": [
+        "goneat-tools-runner-musl"
+      ],
+      "notes": "Security pin: pulled by python3 in the runner stage; explicit pin ensures the patched Alpine 3.24 build is installed."
     },
     {
       "name": "busybox",
@@ -229,7 +238,7 @@
     },
     {
       "name": "busybox-binsh",
-      "version": "1.37.0-r32",
+      "version": "1.37.0-r35",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
@@ -249,7 +258,7 @@
     },
     {
       "name": "ssl_client",
-      "version": "1.37.0-r32",
+      "version": "1.37.0-r35",
       "source": "apk",
       "images": [
         "goneat-tools-slim-musl",
@@ -535,6 +544,36 @@
       "notes": "Security pin (CVE-2026-85091, HIGH): the bookworm base images ship 1:1.2.13.dfsg-1; the explicit pin pulls the patched bookworm-security build. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
     },
     {
+      "name": "libexpat1",
+      "version": "2.5.0-1+deb12u6",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin: bookworm-security expat rebuild; explicit pin ensures the patched build is installed when python3/git pull libexpat1. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "login",
+      "version": "1:4.13.1+dfsg1-0+deb12u1",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-150246, HIGH): bookworm-security shadow rebuild. Availability enforced by scripts/validate-apt-pins.sh; presence by scripts/validate-pins.sh."
+    },
+    {
+      "name": "passwd",
+      "version": "1:4.13.1+dfsg1-0+deb12u1",
+      "source": "apt",
+      "images": [
+        "goneat-tools-runner-glibc",
+        "sbom-tools-runner-glibc"
+      ],
+      "notes": "Security pin (CVE-2026-150246, HIGH), see login row."
+    },
+    {
       "name": "golang-builder",
       "version": "golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd",
       "source": "other",
@@ -617,7 +656,7 @@
     },
     {
       "name": "goneat",
-      "version": "v0.6.12",
+      "version": "v0.6.13",
       "source": "go",
       "images": [
         "goneat-tools-slim-musl",
@@ -919,7 +958,7 @@
     },
     {
       "name": "syft",
-      "version": "v1.57.2",
+      "version": "v1.58.0",
       "source": "binary",
       "images": [
         "sbom-tools-slim-musl",
@@ -936,7 +975,7 @@
     },
     {
       "name": "grype",
-      "version": "v0.122.1",
+      "version": "v0.124.0",
       "source": "binary",
       "images": [
         "sbom-tools-slim-musl",

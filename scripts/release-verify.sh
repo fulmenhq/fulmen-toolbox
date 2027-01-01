@@ -97,7 +97,7 @@ minisign_key_sha256() {
 	# the same value goneat records in its anchors file.
 	local pub=$1 lines
 	lines=$(wc -l <"${pub}" | tr -d ' ')
-	if [ "${lines}" != "2" ] || ! head -1 "${pub}" | grep -q '^untrusted comment:'; then
+	if [ "${lines}" != "2" ] || ! grep -q '^untrusted comment:' < <(head -1 "${pub}"); then
 		die "${pub##*/} is not a minisign public key"
 	fi
 	sed -n 2p "${pub}" | base64 -d 2>/dev/null | { shasum -a 256 2>/dev/null || sha256sum; } | awk '{print $1}'
@@ -165,7 +165,7 @@ verify_tag_signature() {
 		die "${TAG} tag object records a different tag name"
 	status=$(GNUPGHOME="${TRUST_HOME}/gpg" git -C "${ROOT}" -c gpg.format=openpgp -c gpg.program=gpg \
 		verify-tag --raw "${TAG}" 2>&1) || die "${TAG} tag signature does not verify with the pinned keys"
-	if printf '%s\n' "${status}" | grep -qE '^\[GNUPG:\] (BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED) '; then
+	if grep -qE '^\[GNUPG:\] (BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED) ' <<<"${status}"; then
 		die "${TAG} tag has an expired, revoked, bad or unverifiable signature"
 	fi
 	[ "$(printf '%s\n' "${status}" | grep -c '^\[GNUPG:\] VALIDSIG ')" -eq 1 ] ||
@@ -266,7 +266,7 @@ verify_pgp() {
 	status=$(gpg --homedir "${TRUST_HOME}/gpg" --batch --no-auto-key-retrieve --status-fd 1 \
 		--verify "${m}.asc" "${m}" 2>/dev/null) ||
 		die "PGP verification failed for ${m##*/}"
-	if printf '%s\n' "${status}" | grep -qE '^\[GNUPG:\] (BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED) '; then
+	if grep -qE '^\[GNUPG:\] (BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED) ' <<<"${status}"; then
 		die "${m##*/}.asc has an expired, revoked, bad or unverifiable signature"
 	fi
 	[ "$(printf '%s\n' "${status}" | grep -c '^\[GNUPG:\] VALIDSIG ')" -eq 1 ] ||

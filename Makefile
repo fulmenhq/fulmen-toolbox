@@ -92,7 +92,7 @@ YAMLLINT ?= yamllint
 
 # Bootstrap tooling (sfetch -> goneat trust chain)
 # Note: GONEAT_VERSION is a minimum version; if goneat is already installed, it is used as-is.
-GONEAT_VERSION ?= v0.6.12
+GONEAT_VERSION ?= v0.6.13
 BINDIR ?= $(HOME)/.local/bin
 SFETCH_BIN = $(shell command -v sfetch 2>/dev/null || echo "")
 GONEAT_BIN = $(shell command -v goneat 2>/dev/null || echo "")
@@ -252,7 +252,8 @@ test-goneat-tools-runner:
 	docker run --rm $(GONEAT_RUNNER_TAG_LOCAL) -c "\
 		apk info -e yq-go=4.53.3-r2 >/dev/null && \
 		apk info -e zlib=1.4-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 >/dev/null && \
-		apk info -e busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 >/dev/null && \
+		apk info -e busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 >/dev/null && \
+		apk info -e sqlite-libs=3.54.1-r2 >/dev/null && \
 		apk info -e curl=8.23.0-r0 >/dev/null && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
@@ -266,12 +267,12 @@ test-goneat-tools-runner:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.12' && \
+		goneat version | grep -q 'goneat v0.6.13' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
-		syft version | grep -qE '^Version: +1\.57\.2$$' && \
-		grype version | grep -qE '^Version: +0\.122\.1$$' && \
+		syft version | grep -qE '^Version: +1\.58\.0$$' && \
+		grype version | grep -qE '^Version: +0\.124\.0$$' && \
 		rustc --version >/dev/null 2>&1 && \
 		cargo --version >/dev/null 2>&1 && \
 		rustfmt --version >/dev/null 2>&1 && \
@@ -323,7 +324,7 @@ test-goneat-tools-slim:
 	docker run --rm $(GONEAT_SLIM_TAG_LOCAL) -c "\
 		apk info -e yq-go=4.53.3-r2 >/dev/null && \
 		apk info -e zlib=1.4-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 >/dev/null && \
-		apk info -e busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 >/dev/null && \
+		apk info -e busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 >/dev/null && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -336,7 +337,7 @@ test-goneat-tools-slim:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.12' && \
+		goneat version | grep -q 'goneat v0.6.13' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		! command -v shellsentry >/dev/null 2>&1 && \
@@ -376,6 +377,9 @@ test-goneat-tools-runner-glibc:
 		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
 		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
+		dpkg -s libexpat1 | grep -qx 'Version: 2.5.0-1+deb12u6' && \
+		dpkg -s login | grep -qx 'Version: 1:4.13.1+dfsg1-0+deb12u1' && \
+		dpkg -s passwd | grep -qx 'Version: 1:4.13.1+dfsg1-0+deb12u1' && \
 		prettier --version && \
 		biome --version | grep -q '2.5.15' && \
 		yamlfmt --version && \
@@ -388,12 +392,12 @@ test-goneat-tools-runner-glibc:
 		rg --version && \
 		taplo --version && \
 		minisign -v >/dev/null 2>&1 && \
-		goneat version | grep -q 'goneat v0.6.12' && \
+		goneat version | grep -q 'goneat v0.6.13' && \
 		npm --version | grep -qx '12.2.3' && \
 		sfetch --help >/dev/null 2>&1 && \
 		shellsentry --version >/dev/null 2>&1 && \
-		syft version | grep -qE '^Version: +1\.57\.2$$' && \
-		grype version | grep -qE '^Version: +0\.122\.1$$' && \
+		syft version | grep -qE '^Version: +1\.58\.0$$' && \
+		grype version | grep -qE '^Version: +0\.124\.0$$' && \
 		rustc --version >/dev/null 2>&1 && \
 		cargo --version >/dev/null 2>&1 && \
 		rustfmt --version >/dev/null 2>&1 && \
@@ -564,8 +568,8 @@ test-sbom-tools-runner:
 		-v $(CURDIR)/tests/fixtures/sbom:/fixture:ro \
 		$(SBOM_RUNNER_TAG_LOCAL) -c "\
 		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
-		syft version | grep -qE '^Version: +1\.57\.2$$' && \
-		grype version | grep -qE '^Version: +0\.122\.1$$' && \
+		syft version | grep -qE '^Version: +1\.58\.0$$' && \
+		grype version | grep -qE '^Version: +0\.124\.0$$' && \
 		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \
@@ -595,8 +599,8 @@ test-sbom-tools-slim:
 		-v $(CURDIR)/tests/fixtures/sbom:/fixture:ro \
 		$(SBOM_SLIM_TAG_LOCAL) -c "\
 		apk info -e busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 >/dev/null && \
-		syft version | grep -qE '^Version: +1\.57\.2$$' && \
-		grype version | grep -qE '^Version: +0\.122\.1$$' && \
+		syft version | grep -qE '^Version: +1\.58\.0$$' && \
+		grype version | grep -qE '^Version: +0\.124\.0$$' && \
 		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		! command -v shellsentry >/dev/null 2>&1 && \
 		! command -v yamllint >/dev/null 2>&1 && \
@@ -633,8 +637,11 @@ test-sbom-tools-runner-glibc:
 		dpkg -s bsdutils | grep -qx 'Version: 1:2.38.1-5+deb12u4' && \
 		dpkg -s mount | grep -qx 'Version: 2.38.1-5+deb12u4' && \
 		dpkg -s util-linux | grep -qx 'Version: 2.38.1-5+deb12u4' && \
-		syft version | grep -qE '^Version: +1\.57\.2$$' && \
-		grype version | grep -qE '^Version: +0\.122\.1$$' && \
+		dpkg -s libexpat1 | grep -qx 'Version: 2.5.0-1+deb12u6' && \
+		dpkg -s login | grep -qx 'Version: 1:4.13.1+dfsg1-0+deb12u1' && \
+		dpkg -s passwd | grep -qx 'Version: 1:4.13.1+dfsg1-0+deb12u1' && \
+		syft version | grep -qE '^Version: +1\.58\.0$$' && \
+		grype version | grep -qE '^Version: +0\.124\.0$$' && \
 		trivy version | grep -qE '^Version: +0\.77\.0$$' && \
 		shellsentry --version >/dev/null 2>&1 && \
 		yamllint --version && \

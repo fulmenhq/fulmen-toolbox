@@ -40,7 +40,7 @@ check_pkg() {
 	# --platform selects the index; do not follow DOCKER_DEFAULT_PLATFORM.
 	policy_output=$(docker run --rm --platform "$platform" "$alpine_img" sh -c "apk update >/dev/null 2>&1 && apk policy '$pkg_name' 2>/dev/null" 2>/dev/null || true)
 
-	if echo "$policy_output" | grep -qF "$pkg_version"; then
+	if grep -qF "$pkg_version" <<<"$policy_output"; then
 		echo "    ✓ $pkg_name=$pkg_version ($platform)"
 		return 0
 	fi
