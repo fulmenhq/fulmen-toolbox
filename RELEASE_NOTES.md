@@ -1,5 +1,25 @@
 # Release Notes
 
+## v0.5.21 (2027-01-01)
+
+**goneat v0.6.13, Syft v1.58.0, Grype v0.124.0, OS security pins, GitHub Actions Node 24 refresh**
+
+Updates `goneat` to v0.6.13, `syft` to v1.58.0 (cooled), and `grype` to v0.124.0 (cooled) across the `goneat-tools` and `sbom-tools` families, refreshes Alpine 3.24 (`busybox` `1.37.0-r35`, `musl` `1.2.6-r5`, `sqlite-libs` `3.54.1-r2`) and Debian `bookworm-security` (`libexpat1` `2.5.0-1+deb12u6`) security pins, and advances all SHA-pinned GitHub Actions workflow actions to Node 24 majors. Cooling exceptions for `goneat` v0.6.13, `sqlite-libs` `3.54.1-r2`, and `musl` `1.2.6-r5` are recorded in `docs/operations/2027-01-01-cooling-exception.md`, the last ending `2027-01-07T17:37:11Z`.
+
+### Changes
+
+| Area                     | Change                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| slim + both full runners | `goneat` `v0.6.12` → `v0.6.13`                                                                                |
+| runners + sbom-tools     | `syft` `v1.57.2` → `v1.58.0`, `grype` `v0.122.1` → `v0.124.0`                                                 |
+| both glibc runners       | `yq` `v4.54.3` → `v4.55.1`; Debian `libexpat1` `2.5.0-1+deb12u6`, `login`/`passwd` `1:4.13.1+dfsg1-0+deb12u1` |
+| musl goneat images       | `busybox*` `1.37.0-r35`, `musl*` `1.2.6-r5`; runner `sqlite-libs` `3.54.1-r2`                                 |
+| workflows                | SHA-pinned GitHub Actions updated to Node 24 majors                                                           |
+
+### Upgrade notes
+
+Consumers pinned to `:v0.5.20` can move to `:v0.5.21` after GA. Full detail: `docs/releases/v0.5.21.md`.
+
 ## v0.5.20 (2026-12-11)
 
 **goneat v0.6.12, Go 1.26.12 / 1.27.5, Trivy v0.77.0, Debian util-linux fix**

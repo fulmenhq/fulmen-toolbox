@@ -12,7 +12,7 @@ run() {
 }
 
 echo "▶ bundled goneat, Rust and scanner versions in $TAG"
-run 'goneat version | grep -q "goneat v0.6.12" && cargo --version && rustfmt --version && cargo clippy --version && cargo deny --version | grep -q "0.20.2"'
+run 'goneat version | grep -q "goneat v0.6.13" && cargo --version && rustfmt --version && cargo clippy --version && cargo deny --version | grep -q "0.20.2"'
 run 'cd /fixture/good && cargo deny check licenses'
 
 case "$TAG" in
@@ -46,11 +46,11 @@ if output=$(run 'goneat format --check /fixture/bad-format' 2>&1); then
 	echo '❌ expected Rust format drift' >&2
 	exit 1
 fi
-if printf '%s\n' "$output" | grep -qE 'result_class=tool-unavailable|tool-unavailable=[1-9]|files failed to process'; then
+if grep -qE 'result_class=tool-unavailable|tool-unavailable=[1-9]|files failed to process' <<<"$output"; then
 	echo "❌ Rust formatting did not execute: $output" >&2
 	exit 1
 fi
-printf '%s\n' "$output" | grep -qi 'need formatting' || {
+grep -qi 'need formatting' <<<"$output" || {
 	echo "❌ expected Rust format drift: $output" >&2
 	exit 1
 }
@@ -63,7 +63,7 @@ if output=$(run 'goneat assess --check --categories lint /fixture/bad-clippy' 2>
 	echo '❌ expected clippy compiler error to fail assessment' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -qi 'cargo-clippy failed: cargo clippy'; then
+if ! grep -qi 'cargo-clippy failed: cargo clippy' <<<"$output"; then
 	echo "❌ lint failed without clippy/Cargo error evidence: $output" >&2
 	exit 1
 fi

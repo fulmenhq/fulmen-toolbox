@@ -332,6 +332,13 @@ if [ -z "${zlib_ver:-}" ]; then
 fi
 check_pin "$goneat_df" "goneat-tools zlib security pin" "ARG ZLIB_VERSION=${zlib_ver}" || fail=1
 
+sqlite_libs_ver=$(get_version "sqlite-libs" "goneat-tools-runner-musl")
+if [ -z "${sqlite_libs_ver:-}" ]; then
+	echo "❌ Missing manifest entry for sqlite-libs"
+	fail=1
+fi
+check_pin "$goneat_df" "goneat-tools sqlite-libs security pin" "ARG SQLITE_LIBS_VERSION=${sqlite_libs_ver}" || fail=1
+
 # busybox security pins (musl images) — one ARG drives busybox, busybox-binsh
 # and ssl_client, so all three manifest rows must agree per image family.
 for fam in "goneat-tools:$goneat_df" "sbom-tools:$sbom_df"; do
@@ -353,7 +360,7 @@ for fam in "goneat-tools:$goneat_df" "sbom-tools:$sbom_df"; do
 done
 
 # Debian bookworm-security pins (glibc runners), inline in the apt install line.
-for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra; do
+for apt_pkg in libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra libexpat1 login passwd; do
 	apt_pkg_ver=$(get_version "$apt_pkg" "goneat-tools-runner-glibc")
 	if [ -z "${apt_pkg_ver:-}" ]; then
 		echo "❌ Missing manifest entry for ${apt_pkg}"

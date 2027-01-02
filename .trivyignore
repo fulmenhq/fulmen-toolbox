@@ -23,23 +23,34 @@
 
 # npm 12.2.3 (newest npm release) bundles tar 7.5.22; fixes are in tar 8.x (one in 7.5.24).
 # See docs/operations/2026-12-03-residual-findings-exception.md.
-CVE-2026-140229  # 2026-12-07: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140230  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140231  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140234  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140235  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140236  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140238  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140239  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140240  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140241  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140242  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140244  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140245  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140246  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140247  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140248  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140249  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140250  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140251  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
-CVE-2026-140252  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2026-12-17
+CVE-2026-140118  # 2027-01-01: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140119  # 2027-01-01: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140229  # 2026-12-07: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140230  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140231  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140234  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140235  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140236  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140238  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140239  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140240  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140241  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140242  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140244  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140245  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140246  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140247  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140248  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140249  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140250  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140251  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+CVE-2026-140252  # 2026-12-03: npm-bundled tar 7.5.22, no npm release carries the fix; review by 2027-01-15
+
+# Latest upstream syft v1.58.0, grype v0.124.0, and trivy v0.77.0 binaries carry
+# golang.org/x/net < 0.64.0 and (trivy) Go stdlib 1.27.4.
+# See docs/operations/2027-01-01-residual-findings-exception.md.
+CVE-2026-97044  # 2027-01-01: upstream syft v1.58.0 / grype v0.124.0 / trivy v0.77.0 binaries; review by 2027-01-15
+CVE-2026-97048  # 2027-01-01: upstream trivy v0.77.0 built with Go 1.27.4; review by 2027-01-15
+CVE-2026-97049  # 2027-01-01: upstream trivy v0.77.0 built with Go 1.27.4; review by 2027-01-15
+CVE-2026-97050  # 2027-01-01: upstream trivy v0.77.0 built with Go 1.27.4; review by 2027-01-15
+CVE-2026-97053  # 2027-01-01: upstream trivy v0.77.0 built with Go 1.27.4; review by 2027-01-15

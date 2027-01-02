@@ -56,7 +56,7 @@ fi
 # Matching a bare 'tool-unavailable=' would false-positive on the =0 in every
 # summary line; matching only the counter would miss the preflight abort, which
 # is the very case this test exists to detect.
-if printf '%s' "$output" | grep -qE 'result_class=tool-unavailable|tool-unavailable=[1-9]'; then
+if grep -qE 'result_class=tool-unavailable|tool-unavailable=[1-9]' <<<"$output"; then
 	echo "❌ bad fixture failed for a MISSING TOOL, not format drift." >&2
 	echo "   ruff is not reachable by goneat's formatter dispatch in this image." >&2
 	printf '%s\n' "$output" >&2
@@ -67,14 +67,14 @@ fi
 # "N files failed to process" instead of "N files need formatting". The drift
 # assertion below cannot distinguish drift from anything else on such a build,
 # so fail with the real cause rather than a misleading "unexpected reason".
-if printf '%s' "$output" | grep -q 'files failed to process'; then
+if grep -q 'files failed to process' <<<"$output"; then
 	echo "❌ this image's goneat predates the typed format errors (needs >= v0.5.15)." >&2
 	echo "   Cannot verify the failure REASON on this build; check GONEAT_VERSION." >&2
 	printf '%s\n' "$output" >&2
 	exit 1
 fi
 
-if ! printf '%s' "$output" | grep -qi 'need formatting'; then
+if ! grep -qi 'need formatting' <<<"$output"; then
 	echo "❌ bad fixture failed for an unexpected reason (expected format drift)" >&2
 	printf '%s\n' "$output" >&2
 	exit 1

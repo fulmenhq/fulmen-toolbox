@@ -4,6 +4,20 @@ Adheres to Keep a Changelog format. Versions follow semver.
 
 ## Unreleased
 
+## 0.5.21 - 2027-01-01
+
+### Changed
+
+- **`goneat` `v0.6.12` → `v0.6.13`** in `goneat-tools-slim-musl`, `goneat-tools-runner-musl`, and `goneat-tools-runner-glibc` (cooling exception in `docs/operations/2027-01-01-cooling-exception.md` until `2027-01-07T17:37:11Z`).
+- **`syft` `v1.57.2` → `v1.58.0`** and **`grype` `v0.122.1` → `v0.124.0`** across both full `goneat-tools` runners and all three `sbom-tools` images (both cooled, with per-architecture SHA256 verification).
+- **`yq` `v4.54.3` → `v4.55.1`** in `goneat-tools-runner-glibc` and `sbom-tools-runner-glibc` (cooled, SHA256-verified per architecture), clearing its Go `stdlib` and `golang.org/x/net` findings.
+- **OS security pins**:
+  - Alpine 3.24 (`goneat-tools` musl images): `busybox`, `busybox-binsh`, and `ssl_client` `1.37.0-r32` → `1.37.0-r35`; `musl` and `musl-utils` `1.2.6-r3` → `1.2.6-r5` (cooling exception until `2027-01-06T00:37:25Z`); `sqlite-libs` pinned to `3.54.1-r2` in `goneat-tools-runner-musl` (cooling exception until `2027-01-06T16:22:45Z`).
+  - Debian `bookworm-security` (`goneat-tools-runner-glibc` and `sbom-tools-runner-glibc`): `libexpat1` pinned to `2.5.0-1+deb12u6`, and `login` / `passwd` pinned to `1:4.13.1+dfsg1-0+deb12u1` (`CVE-2026-150246`).
+- **Residual findings**: rechecked npm-bundled `tar 7.5.22` in `docs/operations/2026-12-03-residual-findings-exception.md` (added `CVE-2026-140118` and `CVE-2026-140119`, recheck `2027-01-15`), and recorded upstream `syft`/`grype`/`trivy` Go-binary findings (`CVE-2026-97044`, `97048`, `97049`, `97050`, `97053`) in `docs/operations/2027-01-01-residual-findings-exception.md` and `.trivyignore` (recheck `2027-01-15`).
+- **GitHub Actions workflows**: updated SHA-pinned action references across `.github/workflows/*.yml` to current Node 24 majors (`actions/checkout` v7.0.1, `actions/setup-go` v7.1.0, `actions/upload-artifact` v7.0.2, `actions/download-artifact` v8.0.2, `actions/cache/{restore,save}` v6.1.0, `docker/setup-qemu-action` v4.4.0, `docker/setup-buildx-action` v4.4.1, `docker/login-action` v4.8.0, `docker/build-push-action` v7.4.0, `sigstore/cosign-installer` v4.1.4).
+- **Shell script hygiene**: replaced `pipefail` + `grep -q` pipelines with here-strings / process substitution across `scripts/` to satisfy ShellCheck `SC2337`.
+
 ## 0.5.20 - 2026-12-11
 
 ### Changed
